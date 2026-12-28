@@ -362,6 +362,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.var_auto_open = tk.BooleanVar(value=False)
         self.var_dex_mode = tk.BooleanVar(value=False)
         self.var_max_fps = tk.StringVar(value="60")
+        self.var_audio_mode = tk.StringVar(value="off")
         if not hasattr(self, "game_profile_var"):
             self.game_profile_var = tk.StringVar(value="asphalt")
 
@@ -862,17 +863,16 @@ class ScrcpyMinimalistApp(tk.Tk):
         )
         cb_game.pack(side="left", padx=(0, 8))
 
-        cb_audio = tk.Checkbutton(
-            sw_row1, 
-            text="Suara di Laptop", 
-            variable=self.var_audio, 
-            font=("Segoe UI", 8), 
-            fg=TXT_DARK, 
-            bg=BG_CARD, 
-            activebackground=BG_CARD, 
-            selectcolor=BG_CARD
+        tk.Label(sw_row1, text="Audio:", font=("Segoe UI", 8), fg=TXT_MUTED, bg=BG_CARD).pack(side="left", padx=(0, 3))
+        self.audio_combo = ttk.Combobox(
+            sw_row1,
+            textvariable=self.var_audio_mode,
+            values=["off", "laptop", "both"],
+            width=7,
+            state="readonly",
+            font=("Segoe UI", 8),
         )
-        cb_audio.pack(side="left", padx=(0, 8))
+        self.audio_combo.pack(side="left", padx=(0, 10))
 
         cb_top = tk.Checkbutton(
             sw_row1, 
@@ -1620,10 +1620,13 @@ class ScrcpyMinimalistApp(tk.Tk):
             "--no-mouse-hover"
         ]
 
-        if not self.var_audio.get():
-            args.append("--no-audio")
-        else:
+        am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
+        if am == "laptop":
             args += ["--audio-source=output", "--audio-codec=aac"]
+        elif am == "both":
+            args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
+        else:
+            args.append("--no-audio")
 
         if self.var_fullscreen.get() and not is_multi:
             args.append("--fullscreen")
@@ -1646,10 +1649,13 @@ class ScrcpyMinimalistApp(tk.Tk):
             ]
             if self.var_fullscreen.get() and not is_multi:
                 args.append("--fullscreen")
-            if not self.var_audio.get():
-                args.append("--no-audio")
-            else:
+            am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
+            if am == "laptop":
                 args += ["--audio-source=output", "--audio-codec=aac"]
+            elif am == "both":
+                args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
+            else:
+                args.append("--no-audio")
         elif self.var_game_mode.get():
             args.append("--keyboard=uhid")
             args.append("--gamepad=uhid")
