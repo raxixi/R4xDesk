@@ -362,6 +362,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.var_stretched = tk.BooleanVar(value=True)
         self.var_auto_open = tk.BooleanVar(value=False)
         self.var_dex_mode = tk.BooleanVar(value=False)
+        self.var_max_fps = tk.StringVar(value="60")
         if not hasattr(self, "game_profile_var"):
             self.game_profile_var = tk.StringVar(value="asphalt")
 
@@ -902,6 +903,9 @@ class ScrcpyMinimalistApp(tk.Tk):
         cb_off.pack(side="left", padx=(0, 10))
         cb_dex = tk.Checkbutton(sw_row2, text=self.tr("dex_cb"), variable=self.var_dex_mode, font=("Segoe UI", 8, "bold"), fg=TXT_DARK, bg=BG_CARD, activebackground=BG_CARD, selectcolor=BG_CARD)
         cb_dex.pack(side="left", padx=(0, 10))
+        tk.Label(sw_row2, text="FPS:", font=("Segoe UI", 8), fg=TXT_MUTED, bg=BG_CARD).pack(side="left", padx=(4, 2))
+        self.fps_combo = ttk.Combobox(sw_row2, textvariable=self.var_max_fps, values=["30", "60", "90", "120", "144"], width=4, state="readonly", font=("Segoe UI", 8))
+        self.fps_combo.pack(side="left", padx=(0, 10))
 
         cb_full = tk.Checkbutton(
             sw_row2, 
@@ -1622,7 +1626,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         # Hardware H264 + Direct3D 11 VA + Tanpa Buffer = Realtime Responsif!
         args += [
-            "--max-fps=60", 
+            f"--max-fps={self.var_max_fps.get() or '60'}", 
             "--hwdec=auto", 
             "--video-codec=h264",
             "--no-mouse-hover"
@@ -1648,9 +1652,9 @@ class ScrcpyMinimalistApp(tk.Tk):
             args = [
                 SCRCPY_BIN, "-s", dev_id, f"--window-title=RapScrcpy DeX - {model} ({dev_id})",
                 "--disable-screensaver", "--stay-awake", "--video-codec=h264",
-                f"--video-bit-rate={'8M' if is_wifi else '16M'}",
+                f"--video-bit-rate={'12M' if is_wifi else '16M'}",
                 f"--audio-bit-rate={'128k' if is_wifi else '256k'}",
-                f"--max-fps={'60' if is_wifi else '144'}",
+                f"--max-fps={self.var_max_fps.get() or '144'}",
                 "--new-display=1920x1080/240", "--orientation=0", "-K", "-M", "-G",
             ]
             if self.var_fullscreen.get() and not is_multi:
