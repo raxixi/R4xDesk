@@ -523,18 +523,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         tk.Label(title_row, text="RAP", font=("Segoe UI", 16, "bold"), fg=t["TITLE_RAP"], bg=t["BG_APP"]).pack(side="left")
         tk.Label(title_row, text="SCRCPY", font=("Segoe UI", 16, "bold"), fg=t["TITLE_SCRCPY"], bg=t["BG_APP"]).pack(side="left")
 
-        badge = tk.Label(
-            title_row, 
-            text=t["BADGE_TEXT"], 
-            font=("Segoe UI", 7, "bold"), 
-            fg=t["BADGE_FG"], 
-            bg=t["BADGE_BG"], 
-            relief="solid", 
-            bd=1, 
-            padx=6, 
-            pady=1
-        )
-        badge.pack(side="left", padx=(8, 0), pady=2)
+
 
         tk.Label(
             title_box, 
@@ -588,14 +577,12 @@ class ScrcpyMinimalistApp(tk.Tk):
         row_top.pack(fill="x")
 
         icon_box = tk.Label(
-            row_top, 
-            text="DEV", 
-            font=("Segoe UI Emoji", 16), 
-            bg=BG_APP, 
-            relief="solid", 
-            bd=1, 
-            padx=7, 
-            pady=3
+            row_top,
+            text="●",
+            font=("Segoe UI", 14),
+            fg="#34D399",
+            bg=BG_CARD,
+            width=2,
         )
         icon_box.pack(side="left", padx=(0, 10))
 
@@ -975,65 +962,6 @@ class ScrcpyMinimalistApp(tk.Tk):
             command=self.reset_ratio
         ).pack(side="right", fill="x", expand=True, padx=(2, 0))
 
-        # Row Pilihan Profil Game Bebas Bentrok
-        row_prof = tk.Frame(card, bg=BG_CARD)
-        row_prof.pack(fill="x", pady=(6, 2))
-
-        tk.Label(row_prof, text="Pilih Game:", font=("Segoe UI", 8, "bold"), fg=TXT_BLACK, bg=BG_CARD).pack(side="left", padx=(0, 4))
-
-        if not hasattr(self, "game_profile_var"):
-            self.game_profile_var = tk.StringVar(value="asphalt")
-
-        def _set_prof(mode):
-            self.game_profile_var.set(mode)
-            t = self.theme
-            if mode == "asphalt":
-                self.btn_prof_asphalt.config(bg="#064E3B", fg="#34D399")
-                self.btn_prof_roblox.config(bg=t["BTN_OUTLINE_BG"], fg=t["BTN_OUTLINE_FG"])
-                self.guide_box.config(bg="#064E3B")
-                self.lbl_game_desc.config(text=self.tr("race_desc"), fg="#F8FAFC", bg="#064E3B")
-                self.log("Mode game dialihkan ke ASPHALT LEGENDS (A=Drift, D=Nitro).")
-            else:
-                self.btn_prof_asphalt.config(bg=t["BTN_OUTLINE_BG"], fg=t["BTN_OUTLINE_FG"])
-                self.btn_prof_roblox.config(bg="#0F172A", fg="#38BDF8")
-                self.guide_box.config(bg="#0F172A")
-                self.lbl_game_desc.config(text=self.tr("wasd_desc"), fg="#38BDF8", bg="#0F172A")
-                self.log("Mode game dialihkan ke ROBLOX / NATIVE KEYBOARD.")
-
-        self.btn_prof_asphalt = FlatOutlineButton(
-            row_prof,
-            text=self.tr("prof_race"),
-            font=("Segoe UI", 8, "bold"),
-            bg="#064E3B",
-            fg="#34D399",
-            padx=6,
-            pady=3,
-            command=lambda: _set_prof("asphalt")
-        )
-        self.btn_prof_asphalt.pack(side="left", fill="x", expand=True, padx=(0, 2))
-
-        self.btn_prof_roblox = FlatOutlineButton(
-            row_prof,
-            text=self.tr("prof_wasd"),
-            font=("Segoe UI", 8, "bold"),
-            padx=6,
-            pady=3,
-            command=lambda: _set_prof("roblox")
-        )
-        self.btn_prof_roblox.pack(side="left", fill="x", expand=True, padx=(2, 0))
-
-        # Banner Panduan Status Game Aktif
-        self.guide_box = tk.Frame(card, bg="#064E3B", relief="solid", bd=1, padx=6, pady=3)
-        self.guide_box.pack(fill="x", pady=(4, 0))
-
-        self.lbl_game_desc = tk.Label(
-            self.guide_box,
-            text=self.tr("race_desc"),
-            font=("Segoe UI", 7, "bold"),
-            fg="#F8FAFC",
-            bg="#064E3B"
-        )
-        self.lbl_game_desc.pack(anchor="w")
 
     def get_selected_device_id(self):
         val = self.device_combo.get().strip()
@@ -1730,13 +1658,8 @@ class ScrcpyMinimalistApp(tk.Tk):
             if not self.var_audio.get():
                 args.append("--no-audio")
         elif self.var_game_mode.get():
-            prof = self.game_profile_var.get() if hasattr(self, "game_profile_var") else "asphalt"
-            if prof == "asphalt":
-                args.append("--keyboard=disabled")
-                args.append("--gamepad=disabled")
-            else:
-                args.append("--keyboard=uhid")
-                args.append("--gamepad=uhid")
+            args.append("--keyboard=uhid")
+            args.append("--gamepad=uhid")
 
         self.log(f"Membuka layar {model} [{dev_id}]...")
         try:
