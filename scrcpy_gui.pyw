@@ -1634,6 +1634,8 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         if not self.var_audio.get():
             args.append("--no-audio")
+        else:
+            args += ["--audio-source=output", "--audio-codec=aac"]
 
         if self.var_fullscreen.get() and not is_multi:
             args.append("--fullscreen")
@@ -1661,6 +1663,8 @@ class ScrcpyMinimalistApp(tk.Tk):
                 args.append("--fullscreen")
             if not self.var_audio.get():
                 args.append("--no-audio")
+            else:
+                args += ["--audio-source=output", "--audio-codec=aac"]
         elif self.var_game_mode.get():
             args.append("--keyboard=uhid")
             args.append("--gamepad=uhid")
