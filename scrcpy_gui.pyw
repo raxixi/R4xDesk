@@ -168,6 +168,35 @@ I18N = {
         "open_github": "Open GitHub",
         "visit_profile": "More by @raxixi",
         "star_note": "If RapScrcpy helps you, consider starring the repo on GitHub.",
+        "copy_id": "Copy ID",
+        "mirror_hdr": "MIRRORING CONTROL",
+        "idle": "Idle",
+        "active_session": "Active",
+        "start_mirror": "OPEN SCREEN (MIRROR / DEX)",
+        "stop_btn": "STOP",
+        "auto_open_cb": "Auto-open screen when device connects",
+        "connect_btn": "Connect",
+        "settings_hdr": "PERFORMANCE & DISPLAY SETTINGS",
+        "quick_hdr": "QUICK CONTROLS & REMOTE NAVIGATION",
+        "unauth_sub_clean": "Unlock your Android phone and approve USB debugging.",
+        "all_devices": "[ALL CONNECTED DEVICES]",
+        "qr_hdr": "CONNECT VIA QR CODE",
+        "qr_sub": "Choose a connection method below and scan with your Android phone:",
+        "copy_btn": "Copy",
+        "auto_scan_btn": "Scan & Connect Automatically",
+        "copy_url": "Copy URL",
+        "open_browser": "Open in Browser",
+        "qr_adb_hint": "On phone: Developer Options -> Wireless Debugging -> 'Pair device with QR code'.",
+        "copy_pin": "Copy PIN",
+        "scanning_adb": "Scanning ADB services on Wi-Fi...",
+        "open_now": "Open Screen Now",
+        "no_device_adb": "No device detected. Make sure Wireless Debugging is ON.",
+        "rescan_btn": "Rescan Network",
+        "pair_hdr": "WIRELESS ADB PAIRING (6-DIGIT PIN)",
+        "pair_sub": "On phone: Developer Options -> Wireless Debugging -> 'Pair device with pairing code'.",
+        "phone_ip": "Device IP:",
+        "pair_port": "Pairing Port:",
+        "pair_now": "Pair Now (adb pair)",
     },
     "id": {
         "lang_toggle": "EN",
@@ -210,6 +239,35 @@ I18N = {
         "open_github": "Buka GitHub",
         "visit_profile": "Proyek lain @raxixi",
         "star_note": "Jika RapScrcpy membantu, dukung dengan star di GitHub.",
+        "copy_id": "Salin ID",
+        "mirror_hdr": "KONTROL UTAMA MIRRORING",
+        "idle": "Siaga",
+        "active_session": "Sesi Aktif",
+        "start_mirror": "BUKA LAYAR HP (MIRROR / DEX)",
+        "stop_btn": "TUTUP",
+        "auto_open_cb": "Otomatis buka layar saat HP tersambung",
+        "connect_btn": "Sambungkan",
+        "settings_hdr": "PENGATURAN PERFORMA & TAMPILAN",
+        "quick_hdr": "KONTROL CEPAT & NAVIGASI REMOTE",
+        "unauth_sub_clean": "Buka layar HP Android Anda lalu setujui dialog USB debugging.",
+        "all_devices": "[SEMUA HP TERHUBUNG]",
+        "qr_hdr": "SAMBUNGKAN VIA KODE QR",
+        "qr_sub": "Pilih metode sambungan di bawah lalu arahkan kamera HP ke layar:",
+        "copy_btn": "Salin",
+        "auto_scan_btn": "Pindai & Sambungkan Otomatis",
+        "copy_url": "Salin URL",
+        "open_browser": "Buka di Browser",
+        "qr_adb_hint": "Di HP: Opsi Pengembang -> Debugging Nirkabel -> 'Sambungkan perangkat dengan kode QR'.",
+        "copy_pin": "Salin PIN",
+        "scanning_adb": "Memindai layanan ADB di jaringan Wi-Fi...",
+        "open_now": "Buka Layar HP Sekarang",
+        "no_device_adb": "HP belum terdeteksi. Pastikan Debugging Nirkabel sudah ON.",
+        "rescan_btn": "Pindai Ulang Jaringan",
+        "pair_hdr": "PAIRING WIRELESS ADB (PIN 6-DIGIT)",
+        "pair_sub": "Di HP: Opsi Pengembang -> Debugging Nirkabel -> 'Sambungkan dengan kode penyambungan'.",
+        "phone_ip": "IP HP:",
+        "pair_port": "Port Pairing:",
+        "pair_now": "Pasangkan Sekarang (adb pair)",
     },
 }
 
@@ -621,7 +679,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         btn_copy = FlatOutlineButton(
             id_row, 
-            text="Salin ID", 
+            text=self.tr("copy_id"), 
             font=("Segoe UI", 8), 
             padx=8, 
             pady=2, 
@@ -665,11 +723,11 @@ class ScrcpyMinimalistApp(tk.Tk):
         top_r = tk.Frame(card, bg=BG_CARD)
         top_r.pack(fill="x", pady=(0, 6))
 
-        tk.Label(top_r, text="KONTROL UTAMA SCREEN MIRRORING", font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(side="left")
+        tk.Label(top_r, text=self.tr("mirror_hdr"), font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(side="left")
 
         self.lbl_mirror_pill = tk.Label(
             top_r, 
-            text="Siaga", 
+            text=self.tr("idle"), 
             font=("Segoe UI", 8, "bold"), 
             fg=TXT_MUTED, 
             bg=BG_APP, 
@@ -686,7 +744,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         self.btn_launch = SolidHeroButton(
             btn_row, 
-            text="BUKA LAYAR HP (MIRROR)", 
+            text=self.tr("start_mirror"), 
             font=("Segoe UI", 10, "bold"), 
             pady=8, 
             command=self.launch_scrcpy
@@ -695,7 +753,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         self.btn_stop = FlatOutlineButton(
             btn_row, 
-            text="TUTUP", 
+            text=self.tr("stop_btn"), 
             bg="#1E293B", 
             fg="#F87171", 
             hover_bg="#450A0A", 
@@ -709,7 +767,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         cb = tk.Checkbutton(
             card, 
-            text="Otomatis buka layar saat HP dicolok/tersambung", 
+            text=self.tr("auto_open_cb"), 
             variable=self.var_auto_open, 
             font=("Segoe UI", 8), 
             fg=TXT_DARK, 
@@ -783,7 +841,7 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         btn_manual = FlatOutlineButton(
             ip_row, 
-            text="Sambungkan", 
+            text=self.tr("connect_btn"), 
             font=("Segoe UI", 8, "bold"), 
             padx=8, 
             pady=2, 
@@ -795,7 +853,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         card = tk.Frame(parent or self, bg=BG_CARD, highlightbackground=BD_CARD, highlightthickness=1, padx=14, pady=8)
         card.pack(fill="x", pady=(0, 6))
 
-        tk.Label(card, text="PENGATURAN PERFORMA & TAMPILAN", font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(anchor="w", pady=(0, 4))
+        tk.Label(card, text=self.tr("settings_hdr"), font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(anchor="w", pady=(0, 4))
 
         # Presets Zero-Buffer Bebas Delay
         r_ultra = tk.Radiobutton(
@@ -912,7 +970,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         card = tk.Frame(parent or self, bg=BG_CARD, highlightbackground=BD_CARD, highlightthickness=1, padx=14, pady=8)
         card.pack(fill="x")
 
-        tk.Label(card, text="KONTROL CEPAT & NAVIGASI REMOTE HP", font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(anchor="w", pady=(0, 4))
+        tk.Label(card, text=self.tr("quick_hdr"), font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).pack(anchor="w", pady=(0, 4))
 
         row = tk.Frame(card, bg=BG_CARD)
         row.pack(fill="x")
@@ -1378,12 +1436,12 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         is_running = self.is_scrcpy_running()
         if is_running:
-            self.lbl_mirror_pill.config(text="Sesi Aktif", fg="#34D399", bg="#064E3B")
+            self.lbl_mirror_pill.config(text=self.tr("active_session"), fg="#34D399", bg="#064E3B")
             metrics = self.get_scrcpy_metrics()
             self.lbl_ram.config(text=metrics["ram"])
             self.lbl_cpu.config(text=metrics["cpu"])
         else:
-            self.lbl_mirror_pill.config(text="Siaga", fg=TXT_MUTED, bg="#1E293B")
+            self.lbl_mirror_pill.config(text=self.tr("idle"), fg=TXT_MUTED, bg="#1E293B")
             self.lbl_ram.config(text="RAM 0 MB")
             self.lbl_cpu.config(text="CPU 0%")
 
@@ -1403,7 +1461,7 @@ class ScrcpyMinimalistApp(tk.Tk):
                 self.device_combo.config(values=items)
                 self.device_combo.current(0)
                 self.lbl_dev_badge.config(text=self.tr("unauth_badge"), fg="#FBBF24")
-                self.lbl_dev_sub.config(text="👉 Buka layar HP Android Anda & tekan 'Izinkan'!")
+                self.lbl_dev_sub.config(text=self.tr("unauth_sub_clean"))
                 self.lbl_dev_id.config(text=unauth[0]["id"])
             else:
                 self.device_combo.config(values=["Tidak ada HP terdeteksi"])
@@ -1653,7 +1711,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         try:
             subprocess.Popen(args, creationflags=subprocess.CREATE_NO_WINDOW)
             self.log(f"Layar {model} berhasil dibuka (Zero-Lag Mode)!")
-            self.lbl_mirror_pill.config(text="Sesi Aktif", fg="#34D399", bg="#064E3B")
+            self.lbl_mirror_pill.config(text=self.tr("active_session"), fg="#34D399", bg="#064E3B")
         except Exception as e:
             messagebox.showerror("Error", f"Gagal menjalankan Scrcpy untuk {model}:\n{e}")
 
@@ -1670,7 +1728,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         
         is_running = self.is_scrcpy_running()
         if not is_running:
-            self.lbl_mirror_pill.config(text="Siaga", fg=TXT_MUTED, bg="#1E293B")
+            self.lbl_mirror_pill.config(text=self.tr("idle"), fg=TXT_MUTED, bg="#1E293B")
 
     def auto_connect_wifi(self):
         self.log("Memindai seluruh HP di jaringan Wi-Fi (< 0.5s)...")
@@ -1791,8 +1849,8 @@ class ScrcpyMinimalistApp(tk.Tk):
         header_f = tk.Frame(qr_win, bg=t["BG_APP"])
         header_f.pack(fill="x", padx=20, pady=(16, 10))
 
-        tk.Label(header_f, text="SAMBUNGKAN VIA KODE QR", font=("Segoe UI", 13, "bold"), fg=t["TXT_BLACK"], bg=t["BG_APP"]).pack(anchor="w")
-        tk.Label(header_f, text="Pilih metode sambungan di bawah lalu arahkan kamera HP ke layar:", font=("Segoe UI", 8), fg=t["TXT_MUTED"], bg=t["BG_APP"]).pack(anchor="w", pady=(2, 0))
+        tk.Label(header_f, text=self.tr("qr_hdr"), font=("Segoe UI", 13, "bold"), fg=t["TXT_BLACK"], bg=t["BG_APP"]).pack(anchor="w")
+        tk.Label(header_f, text=self.tr("qr_sub"), font=("Segoe UI", 8), fg=t["TXT_MUTED"], bg=t["BG_APP"]).pack(anchor="w", pady=(2, 0))
 
         tab_row = tk.Frame(qr_win, bg=t["BG_APP"])
         tab_row.pack(fill="x", padx=20, pady=(0, 10))
@@ -1828,7 +1886,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         )
         lbl_info_badge.pack(side="left", fill="x", expand=True, padx=(0, 6))
 
-        btn_action_aux = FlatOutlineButton(badge_row, text="Salin", font=("Segoe UI", 8, "bold"), padx=10, pady=3)
+        btn_action_aux = FlatOutlineButton(badge_row, text=self.tr("copy_btn"), font=("Segoe UI", 8, "bold"), padx=10, pady=3)
         btn_action_aux.pack(side="right")
 
         extra_box = tk.Frame(card, bg=t["BG_APP"], highlightbackground=t["BD_CARD"], highlightthickness=1, padx=10, pady=8)
@@ -1837,7 +1895,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         lbl_extra_status = tk.Label(extra_box, text="Mengecek jaringan...", font=("Segoe UI", 8, "bold"), fg=t["TXT_MUTED"], bg=t["BG_APP"])
         lbl_extra_status.pack(anchor="w")
 
-        btn_extra_action = SolidHeroButton(extra_box, text="Pindai & Sambungkan Otomatis", font=("Segoe UI", 9, "bold"), pady=6)
+        btn_extra_action = SolidHeroButton(extra_box, text=self.tr("auto_scan_btn"), font=("Segoe UI", 9, "bold"), pady=6)
         btn_extra_action.pack(fill="x", pady=(6, 0))
 
         local_ip = get_local_ip()
@@ -1872,11 +1930,11 @@ class ScrcpyMinimalistApp(tk.Tk):
                 text=self.tr("qr_hint")
             )
             lbl_info_badge.configure(text=web_url)
-            btn_action_aux.configure(text="Salin URL", command=lambda: copy_clip(web_url))
+            btn_action_aux.configure(text=self.tr("copy_url"), command=lambda: copy_clip(web_url))
 
             lbl_extra_status.configure(text="● Server Remote Layar Laptop aktif pada Port 5000 (Rust Native).", fg="#166534" if t["name"] == "light" else "#34D399")
             btn_extra_action.configure(
-                text="Buka di Browser Laptop", 
+                text=self.tr("open_browser"), 
                 command=lambda: os.system(f"start {web_url}")
             )
 
@@ -1886,15 +1944,15 @@ class ScrcpyMinimalistApp(tk.Tk):
 
             qr_box.configure(image=qr_images["adb"])
             lbl_desc.configure(
-                text="Buka HP: Opsi Pengembang -> Debugging Nirkabel -> 'Sambungkan perangkat dengan kode QR', lalu arahkan kamera ke QR di atas."
+                text=self.tr("qr_adb_hint")
             )
             lbl_info_badge.configure(text=f"PIN Pairing: {rand_pin}")
-            btn_action_aux.configure(text="Salin PIN", command=lambda: copy_clip(rand_pin))
+            btn_action_aux.configure(text=self.tr("copy_pin"), command=lambda: copy_clip(rand_pin))
 
             do_scan_mdns()
 
         def do_scan_mdns():
-            lbl_extra_status.configure(text="🔍 Memindai layanan ADB di jaringan Wi-Fi...", fg=t["TXT_MUTED"])
+            lbl_extra_status.configure(text=self.tr("scanning_adb"), fg=t["TXT_MUTED"])
             qr_win.update()
 
             def bg_scan():
@@ -1922,15 +1980,15 @@ class ScrcpyMinimalistApp(tk.Tk):
                             text=f"✓ HP Siap di {cur_ip}:5555!", fg="#166534" if t["name"] == "light" else "#34D399"
                         ))
                         btn_extra_action.after(0, lambda: btn_extra_action.configure(
-                            text="Buka Layar HP Sekarang", 
+                            text=self.tr("open_now"), 
                             command=lambda: connect_and_close(f"{cur_ip}:5555")
                         ))
                     else:
                         lbl_extra_status.after(0, lambda: lbl_extra_status.configure(
-                            text="HP belum terdeteksi. Pastikan 'Debugging Nirkabel' sudah ON.", fg="#DC2626"
+                            text=self.tr("no_device_adb"), fg="#DC2626"
                         ))
                         btn_extra_action.after(0, lambda: btn_extra_action.configure(
-                            text="Pindai Ulang Jaringan", 
+                            text=self.tr("rescan_btn"), 
                             command=do_scan_mdns
                         ))
 
@@ -1958,10 +2016,10 @@ class ScrcpyMinimalistApp(tk.Tk):
         pair_win.transient(self)
         pair_win.grab_set()
 
-        tk.Label(pair_win, text="PAIRING WIRELESS ADB (PIN 6-DIGIT)", font=("Segoe UI", 11, "bold"), fg=TXT_BLACK, bg=BG_APP).pack(pady=(16, 2))
+        tk.Label(pair_win, text=self.tr("pair_hdr"), font=("Segoe UI", 11, "bold"), fg=TXT_BLACK, bg=BG_APP).pack(pady=(16, 2))
         tk.Label(
             pair_win, 
-            text="Di HP: Opsi Pengembang -> Debugging Nirkabel -> 'Sambungkan dengan kode penyambungan'.", 
+            text=self.tr("pair_sub"), 
             font=("Segoe UI", 8), 
             fg=TXT_MUTED, 
             bg=BG_APP,
@@ -1972,13 +2030,13 @@ class ScrcpyMinimalistApp(tk.Tk):
         form = tk.Frame(pair_win, bg=BG_CARD, highlightbackground=BD_CARD, highlightthickness=1, padx=16, pady=12)
         form.pack(fill="x", padx=20, pady=(0, 12))
 
-        tk.Label(form, text="IP HP:", font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).grid(row=0, column=0, sticky="w", pady=4)
+        tk.Label(form, text=self.tr("phone_ip"), font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).grid(row=0, column=0, sticky="w", pady=4)
         ent_p_ip = tk.Entry(form, bg=BG_INPUT, fg="#FFFFFF", insertbackground="#38BDF8", relief="solid", bd=1, font=("Consolas", 9, "bold"))
         ent_p_ip.grid(row=0, column=1, sticky="ew", padx=6, pady=4)
         cur_ip = self.ent_ip.get().strip().split(":")[0]
         ent_p_ip.insert(0, cur_ip if cur_ip else "192.168.1.")
 
-        tk.Label(form, text="Port Pairing:", font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).grid(row=1, column=0, sticky="w", pady=4)
+        tk.Label(form, text=self.tr("pair_port"), font=("Segoe UI", 8, "bold"), fg=TXT_MUTED, bg=BG_CARD).grid(row=1, column=0, sticky="w", pady=4)
         ent_p_port = tk.Entry(form, bg=BG_INPUT, fg="#FFFFFF", insertbackground="#38BDF8", relief="solid", bd=1, font=("Consolas", 9, "bold"))
         ent_p_port.grid(row=1, column=1, sticky="ew", padx=6, pady=4)
 
@@ -2010,12 +2068,12 @@ class ScrcpyMinimalistApp(tk.Tk):
                     self.auto_connect_wifi()
                     messagebox.showinfo("Pairing Berhasil!", f"HP di {ip} berhasil dipasangkan!\nSistem langsung menyambungkan ADB...")
                 else:
-                    btn_submit.after(0, lambda: btn_submit.configure(state="normal", text="Pasangkan Sekarang (adb pair)"))
+                    btn_submit.after(0, lambda: btn_submit.configure(state="normal", text=self.tr("pair_now")))
                     messagebox.showerror("Gagal Pairing", f"Gagal memasangkan ke {ip}:{port}.\nRespon ADB:\n{res}\n\nPastikan layar pairing di HP tidak ditutup!")
 
             threading.Thread(target=_bg_pair, daemon=True).start()
 
-        btn_submit = SolidHeroButton(pair_win, text="Pasangkan Sekarang (adb pair)", font=("Segoe UI", 9, "bold"), padx=16, pady=7, command=do_pair)
+        btn_submit = SolidHeroButton(pair_win, text=self.tr("pair_now"), font=("Segoe UI", 9, "bold"), padx=16, pady=7, command=do_pair)
         btn_submit.pack(pady=4)
 
     def restart_adb(self):
