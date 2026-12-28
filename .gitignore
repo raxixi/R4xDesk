@@ -1,0 +1,15 @@
+# Local runtime & user config
+config.json
+theme.cfg
+lang.cfg
+debug.log
+*.bak
+__pycache__/
+*.pyc
+chrome_profile/
+
+# Bundled third-party binaries & APKs (distribute via GitHub Releases)
+*.exe
+*.dll
+*.apk
+scrcpy-server

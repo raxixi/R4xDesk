@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RapScrcpy • Device &amp; Screen Manager</title>
+  <link rel="icon" type="image/png" href="/rapscrcpy_icon.png" />
+
+  <!-- Google Fonts: Inter untuk UI & JetBrains Mono untuk data teknis/ADB -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Local Offline (Instant Load) -->
+  <script src="/tailwind.js"></script>
+
+  <!-- Konfigurasi Tema Pure White Minimalist -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            window: '0 24px 64px -16px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.06)',
+            soft: '0 2px 10px -2px rgba(0, 0, 0, 0.05)',
+            elevated: '0 8px 24px -8px rgba(0, 0, 0, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-white text-neutral-900 font-sans antialiased selection:bg-neutral-200 selection:text-neutral-900 overflow-x-hidden">
+
+  <!-- Container Utama Workspace (Pure White) -->
+  <main class="min-h-screen w-full bg-white flex flex-col items-center justify-center p-2 sm:p-4 md:p-6">
+
+    <!-- Jendela Aplikasi Desktop Modern Serba Putih -->
+    <div id="appWindow" class="w-full max-w-5xl rounded-2xl bg-white shadow-window border border-neutral-200 overflow-hidden transition-all duration-300">
+
+      <!-- =========================================================
+           1. WINDOW TITLEBAR (Minimalist Pure White)
+           ========================================================= -->
+      <header class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-white border-b border-neutral-200 select-none">
+        <!-- Kiri: Ikon & Judul Window -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/rapscrcpy_icon.png" class="w-6 h-6 rounded-md object-contain shrink-0 border border-neutral-300 shadow-xs" alt="RapScrcpy Icon" />
+          <span class="text-xs sm:text-sm font-semibold text-neutral-900 truncate">
+            RapScrcpy <span class="text-neutral-300 mx-1">•</span> <span class="font-normal text-neutral-500">Device &amp; Screen Manager</span>
+          </span>
+        </div>
+
+        <!-- Kanan: Mode Tampilan & Kontrol Window -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Toggle Mode Compact vs Studio Preview -->
+          <div class="hidden sm:flex items-center bg-neutral-50 p-0.5 rounded-lg border border-neutral-200 text-[11px] font-medium">
+            <button id="btnViewCompact" type="button" class="px-2.5 py-1 rounded-md text-neutral-500 hover:text-neutral-900 transition-colors">
+              Compact
+            </button>
+            <button id="btnViewStudio" type="button" class="px-2.5 py-1 rounded-md bg-white text-neutral-900 border border-neutral-200 shadow-xs transition-colors">
+              Studio + Preview
+            </button>
+          </div>
+
+          <!-- Indikator Pin Always on Top -->
+          <span id="titlebarPinBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-neutral-300 text-[11px] font-medium text-neutral-700 transition-opacity">
+            <svg class="w-3 h-3 text-neutral-800" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
+            </svg>
+            <span class="hidden md:inline">Pinned</span>
+          </span>
+
+          <!-- Tombol Kontrol Window (Minimize, Maximize, Close) -->
+          <div class="flex items-center gap-0.5 pl-1 border-l border-neutral-200">
+            <button type="button" onclick="showToast('Aplikasi berjalan di background')" title="Minimize" class="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round" /></svg>
+            </button>
+            <button type="button" id="btnToggleMax" title="Ubah Ukuran Window" class="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+            </button>
+            <button type="button" id="btnCloseApp" title="Close" class="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           2. BODY WORKSPACE (2 Kolom di Studio Mode, 1 Kolom di Compact)
+           ========================================================= -->
+      <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 bg-white">
+
+        <!-- =======================================================
+             PANEL UTAMA KIRI: KONTROL SCRCPY PRO
+             ======================================================= -->
+        <section id="controlPanel" class="lg:col-span-7 p-4 sm:p-6 space-y-5 bg-white">
+
+          <!-- Branding Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <img src="/rapscrcpy_icon.png" class="w-12 h-12 rounded-2xl object-contain shadow-soft border border-neutral-200 shrink-0" alt="RapScrcpy Logo" />
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950">
+                    RAP<span class="font-light text-neutral-500">SCRCPY</span>
+                  </h1>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-neutral-300 text-[11px] font-bold tracking-wider uppercase text-neutral-800 shadow-xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
+                    DESKTOP EDITION
+                  </span>
+                </div>
+                <p class="mt-1 text-xs sm:text-sm text-neutral-500">
+                  High-Performance Android Screen Mirroring &amp; Wireless ADB Controller
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 1: INFORMASI PERANGKAT & TELEMETRI -->
+          <div class="rounded-2xl bg-white border border-neutral-200 p-4 shadow-soft">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <!-- Ilustrasi Ikon Perangkat Monochrome Putih -->
+                <div class="relative shrink-0">
+                  <div id="deviceIconBox" class="w-12 h-14 rounded-xl bg-white border border-neutral-300 flex flex-col items-center justify-center shadow-xs">
+                    <div class="w-4 h-0.5 rounded-full bg-neutral-300 mb-1.5"></div>
+                    <div class="grid grid-cols-3 gap-0.5">
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-900"></span>
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-700"></span>
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-500"></span>
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-300"></span>
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-300"></span>
+                      <span class="w-1.5 h-1.5 rounded-sm bg-neutral-300"></span>
+                    </div>
+                    <div class="w-3 h-0.5 rounded-full bg-neutral-300 mt-1.5"></div>
+                  </div>
+                  <!-- Dot Status Aktif Monochrome -->
+                  <span id="deviceOnlineDot" class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neutral-400 opacity-60"></span>
+                    <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-neutral-900 border-2 border-white"></span>
+                  </span>
+                </div>
+
+                <!-- Detail Model & ID ADB -->
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 id="deviceName" class="text-base sm:text-lg font-bold text-neutral-950 truncate">Mencari Perangkat...</h2>
+                    <span id="connectionBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300">
+                      Mengecek...
+                    </span>
+                  </div>
+
+                  <!-- ADB Serial ID dengan tombol salin -->
+                  <div class="mt-1 flex items-center gap-1.5 max-w-full">
+                    <code id="deviceIdText" class="text-[11px] font-mono text-neutral-600 bg-neutral-50 px-2 py-0.5 rounded-md border border-neutral-200 truncate max-w-[200px] sm:max-w-[320px]">
+                      -
+                    </code>
+                    <button type="button" id="btnCopyId" title="Salin ID Perangkat" class="p-1.5 rounded-md text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100 transition-colors shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tombol Refresh Perangkat -->
+              <button type="button" id="btnRefreshDevice" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300 text-xs font-semibold text-neutral-800 shadow-xs transition-all active:scale-95 shrink-0">
+                <svg id="refreshIcon" class="w-3.5 h-3.5 text-neutral-700 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <!-- Bar Telemetri Performa Realtime -->
+            <div class="mt-3.5 pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-neutral-800 font-semibold">
+                  <svg class="w-3.5 h-3.5 text-neutral-900 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" /></svg>
+                  <span id="profileSummaryLabel">Profil Celeron:</span>
+                </span>
+                <span id="statRam" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700">RAM ~45MB</span>
+                <span id="statCpu" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700">CPU &lt; 1%</span>
+                <span id="statLatency" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white border border-neutral-300 text-neutral-900 font-medium">Sub-30ms Realtime</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: KONTROL UTAMA SCREEN MIRRORING -->
+          <div class="rounded-2xl bg-white border border-neutral-200 p-4 space-y-3.5 shadow-soft">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
+                Kontrol Utama Screen Mirroring
+              </h3>
+              <span id="mirrorStatePill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-900 border border-neutral-900">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-900 animate-pulse"></span>
+                Sesi Aktif
+              </span>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <button type="button" id="btnStartMirror" class="sm:col-span-8 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-white hover:bg-neutral-50 text-neutral-950 border-2 border-neutral-900 font-extrabold text-sm tracking-wide shadow-elevated transition-all active:scale-[0.98]">
+                <svg class="w-5 h-5 text-neutral-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="btnStartMirrorLabel">BUKA LAYAR HP (MIRROR)</span>
+              </button>
+
+              <button type="button" id="btnStopMirror" class="sm:col-span-4 flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 disabled:bg-neutral-50 disabled:text-neutral-300 disabled:border-neutral-200 text-neutral-800 border border-neutral-300 font-bold text-sm tracking-wide shadow-xs transition-all active:scale-[0.98]">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                </svg>
+                <span>TUTUP</span>
+              </button>
+            </div>
+
+            <!-- Toggle Auto-Open saat HP Dicolok -->
+            <label for="chkAutoOpen" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 cursor-pointer transition-colors">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-neutral-900">Otomatis buka layar saat HP dicolok/tersambung</p>
+                <p class="text-[11px] text-neutral-500">Copot-Pasang Anti Ribet • Deteksi USB Plug &amp; Play</p>
+              </div>
+              <div class="relative inline-flex items-center shrink-0">
+                <input id="chkAutoOpen" type="checkbox" checked class="sr-only peer" />
+                <div class="w-11 h-6 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-neutral-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neutral-900"></div>
+              </div>
+            </label>
+          </div>
+
+          <!-- CARD 3: SAMBUNGAN WIRELESS (TANPA KABEL) -->
+          <div class="rounded-2xl bg-white border border-neutral-200 p-4 space-y-3 shadow-soft">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
+                Sambungan Wireless (Tanpa Kabel)
+              </h3>
+              <span class="text-[11px] font-mono text-neutral-400">Wireless ADB Hub</span>
+            </div>
+
+            <!-- Bar Input IP HP & Auto-Connect Wi-Fi -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="flex-1 flex items-center bg-white rounded-xl border border-neutral-300 focus-within:border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-200 px-3.5 py-2.5 transition-all">
+                <span class="text-xs font-semibold text-neutral-500 mr-2.5 shrink-0">IP HP:</span>
+                <input id="inputIpHp" type="text" value="192.168.1.2" placeholder="192.168.1.x" class="w-full bg-transparent text-sm font-mono font-semibold text-neutral-950 placeholder-neutral-400 focus:outline-none" />
+              </div>
+
+              <button type="button" id="btnAutoWifi" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-neutral-50 text-neutral-950 border border-neutral-900 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-[0.98] shrink-0">
+                <svg class="w-4 h-4 text-neutral-900" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" /></svg>
+                <span>Auto-Connect Wi-Fi</span>
+              </button>
+            </div>
+
+            <!-- Aksi Sekunder Wireless -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <button type="button" id="btnSwitchWifiUsb" class="sm:col-span-8 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300 text-xs font-semibold text-neutral-800 transition-all active:scale-[0.98]">
+                <svg class="w-4 h-4 text-neutral-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Switch ke Wi-Fi via USB (Kabel Colok)</span>
+              </button>
+
+              <button type="button" id="btnOpenPairing" class="sm:col-span-4 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300 text-xs font-semibold text-neutral-800 transition-all active:scale-[0.98]">
+                <svg class="w-4 h-4 text-neutral-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Pairing Baru</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 4: PENGATURAN RESOLUSI & KONTROL -->
+          <div class="rounded-2xl bg-white border border-neutral-200 p-4 space-y-3.5 shadow-soft">
+            <h3 class="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
+              Pilihan Resolusi Grafik
+            </h3>
+
+            <!-- Pilihan Kartu Resolusi (720p / 1080p / 4K) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <!-- Opsi 1: 720p -->
+              <label for="radio720" id="cardRes720" class="relative flex flex-col justify-between p-3.5 rounded-xl border-2 border-neutral-900 bg-white cursor-pointer transition-all shadow-xs">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <div class="flex items-center gap-2">
+                    <input id="radio720" type="radio" name="resMode" value="720" checked class="accent-neutral-900 w-4 h-4 shrink-0" />
+                    <span class="text-xs sm:text-sm font-bold text-neutral-950">720p</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 rounded bg-neutral-100 text-[9px] font-bold text-neutral-800">Rekomendasi</span>
+                </div>
+                <p class="text-[10px] text-neutral-500 font-mono">Ultra Enteng • Buffer 30ms</p>
+              </label>
+
+              <!-- Opsi 2: 1080p -->
+              <label for="radio1080" id="cardRes1080" class="relative flex flex-col justify-between p-3.5 rounded-xl border border-neutral-200 bg-white hover:border-neutral-400 cursor-pointer transition-all">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <div class="flex items-center gap-2">
+                    <input id="radio1080" type="radio" name="resMode" value="1080" class="accent-neutral-900 w-4 h-4 shrink-0" />
+                    <span class="text-xs sm:text-sm font-bold text-neutral-800">1080p</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 rounded bg-neutral-100 text-[9px] font-bold text-neutral-600">Full HD</span>
+                </div>
+                <p class="text-[10px] text-neutral-500 font-mono">Jernih Tajam • Bitrate 8M</p>
+              </label>
+
+              <!-- Opsi 3: 4K / 2K Ultra -->
+              <label for="radio4k" id="cardRes4k" class="relative flex flex-col justify-between p-3.5 rounded-xl border border-neutral-200 bg-white hover:border-neutral-400 cursor-pointer transition-all">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <div class="flex items-center gap-2">
+                    <input id="radio4k" type="radio" name="resMode" value="4k" class="accent-neutral-900 w-4 h-4 shrink-0" />
+                    <span class="text-xs sm:text-sm font-bold text-neutral-800">4K Ultra</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 rounded bg-neutral-100 text-[9px] font-bold text-neutral-600">Maksimal</span>
+                </div>
+                <p class="text-[10px] text-neutral-500 font-mono">Resolusi Asli HP • 16M</p>
+              </label>
+            </div>
+
+            <!-- Baris Opsi Tambahan (Audio, Game WASD, Fullscreen, Hemat Baterai) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <!-- 1. Checkbox Audio Terpisah -->
+              <label for="chkAudio" class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 cursor-pointer transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 text-neutral-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-neutral-900 truncate">Putar Suara di Laptop</p>
+                    <p class="text-[10px] text-neutral-500 truncate">Off = Suara tetap di HP</p>
+                  </div>
+                </div>
+                <input id="chkAudio" type="checkbox" class="w-4 h-4 rounded accent-neutral-900 shrink-0" />
+              </label>
+
+              <!-- 2. Checkbox Mode Game WASD -->
+              <label for="chkGameMode" class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 cursor-pointer transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 text-neutral-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="2" y="6" width="20" height="12" rx="2" />
+                    <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-neutral-900 truncate">Mode Game WASD</p>
+                    <p class="text-[10px] text-neutral-500 truncate">Roblox / Minecraft</p>
+                  </div>
+                </div>
+                <input id="chkGameMode" type="checkbox" checked class="w-4 h-4 rounded accent-neutral-900 shrink-0" />
+              </label>
+
+              <!-- 3. Checkbox Layar Penuh (Fullscreen) -->
+              <label for="chkFullscreen" class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 cursor-pointer transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 text-neutral-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-neutral-900 truncate">Layar Penuh (Fullscreen)</p>
+                    <p class="text-[10px] text-neutral-500 truncate">Alt+F untuk toggle</p>
+                  </div>
+                </div>
+                <input id="chkFullscreen" type="checkbox" class="w-4 h-4 rounded accent-neutral-900 shrink-0" />
+              </label>
+
+              <!-- 4. Checkbox Matikan Layar HP -->
+              <label for="chkTurnScreenOff" class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 cursor-pointer transition-colors">
+                <div class="flex items-center gap-2 min-w-0">
+                  <svg class="w-4 h-4 text-neutral-800 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="7" y="2" width="10" height="20" rx="2" />
+                    <path d="M11 18h2M2 2l20 20" stroke-linecap="round" />
+                  </svg>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-neutral-900 truncate">Matikan Layar HP</p>
+                    <p class="text-[10px] text-neutral-500 truncate">Hemat Baterai</p>
+                  </div>
+                </div>
+                <input id="chkTurnScreenOff" type="checkbox" class="w-4 h-4 rounded accent-neutral-900 shrink-0" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             PANEL KANAN (STUDIO PREVIEW)
+             ======================================================= -->
+        <aside id="studioPanel" class="lg:col-span-5 bg-white border-t lg:border-t-0 lg:border-l border-neutral-200 p-4 sm:p-6 flex flex-col justify-between gap-5">
+
+          <!-- Header Panel Preview -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-800">Live Mirror Preview</h3>
+              <p id="previewSubtitle" class="text-[11px] text-neutral-500 mt-0.5">720px • 3 Mbps • 60 FPS • No Audio • Buffer 30ms</p>
+            </div>
+            <!-- Quick Tools Preview -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnScreenshot" title="Ambil Screenshot" class="p-2 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-700 hover:text-neutral-950 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </button>
+              <button type="button" id="btnWakePhone" title="Tekan Tombol Power" class="p-2 rounded-lg bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-700 hover:text-neutral-950 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Simulasi Layar Smartphone Android Pure White -->
+          <div class="flex-1 flex items-center justify-center py-2">
+            <div class="relative w-full max-w-[235px] rounded-[2.2rem] bg-white p-2.5 border-2 border-neutral-300 shadow-elevated">
+              <!-- Speaker Notch Minimalis -->
+              <div class="absolute top-4 left-1/2 -translate-x-1/2 w-14 h-3.5 bg-white border border-neutral-200 rounded-full z-20 flex items-center justify-end px-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>
+              </div>
+
+              <!-- Layar Aktif Serba Putih -->
+              <div id="phoneScreenActive" class="relative aspect-[9/17] w-full rounded-[1.6rem] bg-white overflow-hidden flex flex-col justify-between p-3.5 border border-neutral-200 transition-all duration-300">
+                <!-- Status Bar Android -->
+                <div class="flex items-center justify-between text-[10px] font-semibold text-neutral-800 pt-0.5 z-10">
+                  <span id="phoneClock">08:20</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[9px] text-neutral-600 font-mono" id="phoneFpsBadge">60 FPS</span>
+                    <svg class="w-3 h-3 text-neutral-800" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.97 12 12 12C14.03 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z" /></svg>
+                    <span class="px-1 rounded bg-white border border-neutral-300 text-neutral-800 text-[9px]">86%</span>
+                  </div>
+                </div>
+
+                <!-- Widget Jam & Tanggal -->
+                <div class="text-center my-auto space-y-1 z-10">
+                  <p id="phoneBigClock" class="text-3xl font-extrabold tracking-tight text-neutral-950">08:20</p>
+                  <p id="phoneDeviceSub" class="text-[10px] text-neutral-500 font-medium">Infinix X6873 • Connected</p>
+                  <div id="badgePhysicalOff" class="hidden mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-neutral-900 text-[9px] font-semibold text-neutral-900">
+                    Layar Fisik Dimatikan
+                  </div>
+                </div>
+
+                <!-- Dock Ikon Aplikasi Android Interaktif -->
+                <div class="space-y-3 z-10">
+                  <div class="grid grid-cols-4 gap-2 p-2 rounded-2xl bg-white border border-neutral-200 shadow-xs">
+                    <button type="button" onclick="launchPhoneApp('dialer')" class="aspect-square rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center transition-transform active:scale-90" title="Buka Telepon">
+                      <svg class="w-4 h-4 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                    </button>
+                    <button type="button" onclick="launchPhoneApp('browser')" class="aspect-square rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center transition-transform active:scale-90" title="Buka Browser">
+                      <svg class="w-4 h-4 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+                    </button>
+                    <button type="button" onclick="launchPhoneApp('camera')" class="aspect-square rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center transition-transform active:scale-90" title="Buka Kamera">
+                      <svg class="w-4 h-4 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="3" /></svg>
+                    </button>
+                    <button type="button" onclick="launchPhoneApp('settings')" class="aspect-square rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center transition-transform active:scale-90" title="Buka Settings">
+                      <svg class="w-4 h-4 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+                    </button>
+                  </div>
+
+                  <!-- Virtual Navigation Bar Android -->
+                  <div class="flex items-center justify-around text-neutral-500 pt-0.5">
+                    <button type="button" onclick="sendNavKey('back')" class="p-1.5 hover:text-neutral-950 transition-colors" title="Back">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </button>
+                    <button type="button" onclick="sendNavKey('home')" class="p-1.5 hover:text-neutral-950 transition-colors" title="Home">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /></svg>
+                    </button>
+                    <button type="button" onclick="sendNavKey('recents')" class="p-1.5 hover:text-neutral-950 transition-colors" title="Recent Apps">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Overlay saat Mirroring Ditutup -->
+                <div id="phoneScreenOffline" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs z-30 flex flex-col items-center justify-center p-5 text-center">
+                  <div class="w-12 h-12 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center mb-3 text-neutral-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <rect x="6" y="2" width="12" height="20" rx="2" />
+                      <path d="M10 18h4" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                  <p class="text-xs font-bold text-neutral-800">Mirroring Nonaktif</p>
+                  <p class="text-[11px] text-neutral-500 mt-1">Klik tombol <span class="text-neutral-900 font-semibold">BUKA LAYAR HP</span> untuk memulai tampilan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini ADB Command Console (Pure White) -->
+          <div class="rounded-xl bg-white border border-neutral-200 p-3 space-y-2 shadow-soft">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold text-neutral-500">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-neutral-900"></span>
+                ADB Command Output
+              </span>
+              <button type="button" id="btnCopyCmd" class="text-neutral-800 hover:text-black underline underline-offset-2 normal-case font-semibold">Salin Perintah</button>
+            </div>
+            <div id="adbConsoleLog" class="font-mono text-[11px] leading-relaxed text-neutral-800 bg-neutral-50 rounded-lg p-2.5 border border-neutral-200 break-all max-h-24 overflow-y-auto">
+              $ scrcpy -s adb-143382556H101227 --max-size=960 --video-bit-rate=3M --max-fps=60 --no-audio --always-on-top
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- =========================================================
+           3. FOOTER STATUS BAR & RESTART ADB (Pure White)
+           ========================================================= -->
+      <footer class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-white border-t border-neutral-200">
+        <!-- Indikator Status Realtime -->
+        <div class="flex items-center gap-2.5 text-xs text-neutral-700">
+          <span id="statusFooterDot" class="w-2.5 h-2.5 rounded-full bg-neutral-900 shrink-0"></span>
+          <span id="statusFooterText" class="font-medium text-neutral-800">Sistem siap.</span>
+        </div>
+
+        <!-- Tombol Restart ADB -->
+        <button type="button" id="btnRestartAdb" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300 hover:border-neutral-900 text-xs font-semibold text-neutral-800 transition-all active:scale-95">
+          <svg class="w-3.5 h-3.5 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Restart ADB</span>
+        </button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       MODAL PAIRING BARU (PURE WHITE)
+       ========================================================= -->
+  <div id="pairingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-neutral-300 shadow-window overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-neutral-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-white border border-neutral-300 flex items-center justify-center text-neutral-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-neutral-950">Pairing Wireless Baru</h4>
+            <p class="text-[11px] text-neutral-500">Opsi Pengembang &gt; Proses Debug Nirkabel</p>
+          </div>
+        </div>
+        <button type="button" id="btnClosePairing" class="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-950 hover:bg-neutral-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+
+      <form id="pairingForm" class="p-5 space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="pairIp" class="block text-xs font-semibold text-neutral-700 mb-1.5">Alamat IP HP</label>
+            <input id="pairIp" type="text" value="192.168.1.2" required class="w-full rounded-xl bg-white border border-neutral-300 px-3 py-2.5 text-sm font-mono text-neutral-900 focus:border-neutral-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="pairPort" class="block text-xs font-semibold text-neutral-700 mb-1.5">Port</label>
+            <input id="pairPort" type="text" placeholder="37421" required class="w-full rounded-xl bg-white border border-neutral-300 px-3 py-2.5 text-sm font-mono text-neutral-900 focus:border-neutral-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="pairCode" class="block text-xs font-semibold text-neutral-700 mb-1.5">Kode Pairing Wi-Fi (6 Digit)</label>
+          <input id="pairCode" type="text" maxlength="6" placeholder="123456" required class="w-full rounded-xl bg-white border border-neutral-300 px-3 py-2.5 text-center text-lg tracking-[0.4em] font-mono font-bold text-neutral-950 focus:border-neutral-900 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelPairing" class="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300 text-xs font-semibold text-neutral-700 transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-50 border-2 border-neutral-900 text-xs font-bold text-neutral-950 shadow-xs transition-all">
+            Pasangkan Perangkat
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- =========================================================
+       LOGIKA INTERAKTIF & INTEGRASI PYTHON BACKEND
+       ========================================================= -->
+  <script>
+    const appState = {
+      isMirroring: false,
+      isConnected: false,
+      connectionType: 'usb',
+      resolution: '720',
+      enableAudio: false,
+      turnScreenOff: false,
+      alwaysOnTop: true,
+      gameMode: true,
+      fullscreen: false,
+      autoOpen: true,
+      viewMode: 'studio',
+      isExpanded: false,
+      deviceId: '-',
+      deviceName: 'Mencari Perangkat...',
+      ipAddress: '192.168.1.2',
+    };
+
+    const dom = {
+      appWindow: document.getElementById('appWindow'),
+      controlPanel: document.getElementById('controlPanel'),
+      studioPanel: document.getElementById('studioPanel'),
+      btnViewCompact: document.getElementById('btnViewCompact'),
+      btnViewStudio: document.getElementById('btnViewStudio'),
+      btnToggleMax: document.getElementById('btnToggleMax'),
+      titlebarPinBadge: document.getElementById('titlebarPinBadge'),
+      btnCloseApp: document.getElementById('btnCloseApp'),
+
+      deviceName: document.getElementById('deviceName'),
+      connectionBadge: document.getElementById('connectionBadge'),
+      deviceIdText: document.getElementById('deviceIdText'),
+      btnCopyId: document.getElementById('btnCopyId'),
+      btnRefreshDevice: document.getElementById('btnRefreshDevice'),
+      refreshIcon: document.getElementById('refreshIcon'),
+      phoneDeviceSub: document.getElementById('phoneDeviceSub'),
+
+      profileSummaryLabel: document.getElementById('profileSummaryLabel'),
+      statRam: document.getElementById('statRam'),
+      statCpu: document.getElementById('statCpu'),
+      statLatency: document.getElementById('statLatency'),
+
+      mirrorStatePill: document.getElementById('mirrorStatePill'),
+      btnStartMirror: document.getElementById('btnStartMirror'),
+      btnStartMirrorLabel: document.getElementById('btnStartMirrorLabel'),
+      btnStopMirror: document.getElementById('btnStopMirror'),
+      chkAutoOpen: document.getElementById('chkAutoOpen'),
+
+      inputIpHp: document.getElementById('inputIpHp'),
+      btnAutoWifi: document.getElementById('btnAutoWifi'),
+      btnSwitchWifiUsb: document.getElementById('btnSwitchWifiUsb'),
+      btnOpenPairing: document.getElementById('btnOpenPairing'),
+
+      radio720: document.getElementById('radio720'),
+      radio1080: document.getElementById('radio1080'),
+      radio4k: document.getElementById('radio4k'),
+      cardRes720: document.getElementById('cardRes720'),
+      cardRes1080: document.getElementById('cardRes1080'),
+      cardRes4k: document.getElementById('cardRes4k'),
+      chkAudio: document.getElementById('chkAudio'),
+      chkTurnScreenOff: document.getElementById('chkTurnScreenOff'),
+      chkAlwaysOnTop: document.getElementById('chkAlwaysOnTop'),
+      chkGameMode: document.getElementById('chkGameMode'),
+      chkFullscreen: document.getElementById('chkFullscreen'),
+
+      previewSubtitle: document.getElementById('previewSubtitle'),
+      phoneScreenOffline: document.getElementById('phoneScreenOffline'),
+      badgePhysicalOff: document.getElementById('badgePhysicalOff'),
+      phoneClock: document.getElementById('phoneClock'),
+      phoneBigClock: document.getElementById('phoneBigClock'),
+      btnScreenshot: document.getElementById('btnScreenshot'),
+      btnWakePhone: document.getElementById('btnWakePhone'),
+
+      adbConsoleLog: document.getElementById('adbConsoleLog'),
+      btnCopyCmd: document.getElementById('btnCopyCmd'),
+      statusFooterDot: document.getElementById('statusFooterDot'),
+      statusFooterText: document.getElementById('statusFooterText'),
+      btnRestartAdb: document.getElementById('btnRestartAdb'),
+
+      pairingModal: document.getElementById('pairingModal'),
+      pairingForm: document.getElementById('pairingForm'),
+      btnClosePairing: document.getElementById('btnClosePairing'),
+      btnCancelPairing: document.getElementById('btnCancelPairing'),
+      pairIp: document.getElementById('pairIp'),
+      pairPort: document.getElementById('pairPort'),
+      pairCode: document.getElementById('pairCode'),
+
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    function showToast(message) {
+      try {
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-neutral-300 text-neutral-900 shadow-elevated text-xs font-medium transition-all duration-300 translate-y-2 opacity-0';
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full shrink-0 bg-neutral-900"></span>
+          <span class="leading-snug">${message}</span>
+        `;
+        dom.toastContainer.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      } catch (err) {}
+    }
+
+    function copyText(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast(successMsg);
+    }
+
+    function setFooterStatus(text, isActive = true) {
+      dom.statusFooterText.textContent = text;
+      dom.statusFooterDot.className = isActive
+        ? 'w-2.5 h-2.5 rounded-full bg-neutral-900 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-neutral-300 shrink-0';
+    }
+
+    function buildScrcpyCommand() {
+      const target = appState.deviceId !== '-' ? appState.deviceId : (appState.connectionType === 'wifi' ? `${appState.ipAddress}:5555` : 'usb-device');
+      const parts = [`scrcpy -s ${target}`];
+      if (appState.resolution === '720') {
+        parts.push('--max-size=1600', '--video-bit-rate=4M', '--max-fps=60', '--video-buffer=30');
+      } else if (appState.resolution === '1080') {
+        parts.push('--max-size=2400', '--video-bit-rate=8M', '--max-fps=60', '--video-buffer=20');
+      } else if (appState.resolution === '4k') {
+        parts.push('--max-size=0', '--video-bit-rate=16M', '--max-fps=60', '--video-buffer=20');
+      }
+      parts.push('--hwdec=auto', '--no-mouse-hover');
+      if (!appState.enableAudio) parts.push('--no-audio');
+      if (appState.turnScreenOff) parts.push('--turn-screen-off');
+      if (appState.alwaysOnTop && !appState.fullscreen) parts.push('--always-on-top');
+      if (appState.gameMode) parts.push('--keyboard=uhid');
+      if (appState.fullscreen) parts.push('--fullscreen');
+      return parts.join(' ');
+    }
+
+    // Sinkronisasi status dari backend Python
+    async function syncStatusFromBackend() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        appState.isConnected = data.connected;
+        appState.isMirroring = data.is_mirroring;
+        if (data.metrics) {
+          appState.metrics = data.metrics;
+        }
+        if (data.connected) {
+          appState.deviceId = data.device_id;
+          appState.deviceName = data.model;
+          appState.connectionType = data.conn_type;
+        } else {
+          appState.deviceId = '-';
+          appState.deviceName = 'Perangkat Tidak Terdeteksi';
+        }
+        renderUI();
+      } catch (e) {}
+    }
+
+    function renderUI() {
+      // 1. View Mode
+      if (appState.viewMode === 'compact') {
+        dom.studioPanel.classList.add('hidden');
+        dom.controlPanel.classList.remove('lg:col-span-7');
+        dom.controlPanel.classList.add('lg:col-span-12');
+        dom.appWindow.classList.remove('max-w-5xl', 'max-w-6xl');
+        dom.appWindow.classList.add('max-w-xl');
+        dom.btnViewCompact.className = 'px-2.5 py-1 rounded-md bg-white text-neutral-900 border border-neutral-200 shadow-xs transition-colors';
+        dom.btnViewStudio.className = 'px-2.5 py-1 rounded-md text-neutral-500 hover:text-neutral-900 transition-colors';
+      } else {
+        dom.studioPanel.classList.remove('hidden');
+        dom.controlPanel.classList.remove('lg:col-span-12');
+        dom.controlPanel.classList.add('lg:col-span-7');
+        dom.appWindow.classList.remove('max-w-xl');
+        dom.appWindow.classList.add(appState.isExpanded ? 'max-w-6xl' : 'max-w-5xl');
+        dom.btnViewStudio.className = 'px-2.5 py-1 rounded-md bg-white text-neutral-900 border border-neutral-200 shadow-xs transition-colors';
+        dom.btnViewCompact.className = 'px-2.5 py-1 rounded-md text-neutral-500 hover:text-neutral-900 transition-colors';
+      }
+
+      // 2. Device info
+      dom.deviceName.textContent = appState.deviceName;
+      dom.deviceIdText.textContent = appState.deviceId;
+      dom.phoneDeviceSub.textContent = `${appState.deviceName} • ${appState.isConnected ? 'Connected' : 'Disconnected'}`;
+
+      if (appState.isConnected) {
+        const isWifi = appState.connectionType === 'wifi';
+        dom.connectionBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-900';
+        dom.connectionBadge.innerHTML = isWifi
+          ? `<svg class="w-3 h-3 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke-linecap="round" stroke-linejoin="round" /></svg> Wireless Wi-Fi`
+          : `<svg class="w-3 h-3 text-neutral-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v14m0 0l-3-3m3 3l3-3M7 20h10" stroke-linecap="round" stroke-linejoin="round" /></svg> Kabel USB Native`;
+      } else {
+        dom.connectionBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-400 border border-neutral-200';
+        dom.connectionBadge.textContent = 'Tidak Terhubung';
+      }
+
+      // 3. Mirroring state
+      if (appState.isMirroring) {
+        dom.mirrorStatePill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-900 border border-neutral-900';
+        dom.mirrorStatePill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-neutral-900 animate-pulse"></span> Sesi Aktif';
+        dom.btnStopMirror.disabled = false;
+        dom.phoneScreenOffline.classList.add('hidden');
+      } else {
+        dom.mirrorStatePill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-neutral-400 border border-neutral-200';
+        dom.mirrorStatePill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-neutral-300"></span> Siaga';
+        dom.btnStopMirror.disabled = true;
+        dom.phoneScreenOffline.classList.remove('hidden');
+      }
+
+      // 4. Pilihan Resolusi
+      const resConfig = {
+        '720': { label: '720p HD Murni', ram: 'RAM ~55MB', cpu: 'CPU ~2%', sub: '1600x720 • 4 Mbps • 60 FPS • Buffer 30ms' },
+        '1080': { label: '1080p Full HD Murni', ram: 'RAM ~75MB', cpu: 'CPU ~5%', sub: '2400x1080 • 8 Mbps • 60 FPS • Buffer 20ms' },
+        '4k': { label: 'Native Layar HP (2.7K)', ram: 'RAM ~90MB', cpu: 'CPU ~8%', sub: '2720x1224 • 16 Mbps • 60 FPS • 100% Asli Hardware' }
+      };
+      const curRes = resConfig[appState.resolution] || resConfig['720'];
+      dom.profileSummaryLabel.textContent = curRes.label;
+      if (appState.isMirroring && appState.metrics && appState.metrics.running) {
+        dom.statRam.textContent = appState.metrics.ram;
+        dom.statCpu.textContent = appState.metrics.cpu;
+        dom.statLatency.textContent = 'Sub-30ms Realtime';
+      } else {
+        dom.statRam.textContent = curRes.ram;
+        dom.statCpu.textContent = curRes.cpu;
+        dom.statLatency.textContent = 'Siaga';
+      }
+      dom.previewSubtitle.textContent = `${curRes.sub} • ${appState.enableAudio ? 'Audio Laptop' : 'Audio HP'}`;
+
+      if (dom.cardRes720 && dom.cardRes1080 && dom.cardRes4k) {
+        [
+          [dom.cardRes720, '720'],
+          [dom.cardRes1080, '1080'],
+          [dom.cardRes4k, '4k']
+        ].forEach(([card, val]) => {
+          card.className = (appState.resolution === val)
+            ? 'relative flex flex-col justify-between p-3.5 rounded-xl border-2 border-neutral-900 bg-white cursor-pointer transition-all shadow-xs'
+            : 'relative flex flex-col justify-between p-3.5 rounded-xl border border-neutral-200 bg-white hover:border-neutral-400 cursor-pointer transition-all';
+        });
+      }
+
+      dom.titlebarPinBadge.style.opacity = appState.alwaysOnTop ? '1' : '0.35';
+      if (appState.turnScreenOff) {
+        dom.badgePhysicalOff.classList.remove('hidden');
+      } else {
+        dom.badgePhysicalOff.classList.add('hidden');
+      }
+
+      dom.adbConsoleLog.textContent = `$ ${buildScrcpyCommand()}`;
+    }
+
+    // Telemetri tombol
+    async function startMirroring() {
+      try {
+        setFooterStatus('Membuka layar HP via Scrcpy...', true);
+        const res = await fetch('/api/mirror/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            resolution: appState.resolution,
+            enable_audio: appState.enableAudio,
+            turn_screen_off: appState.turnScreenOff,
+            always_on_top: appState.alwaysOnTop,
+            game_mode: appState.gameMode,
+            fullscreen: appState.fullscreen,
+          })
+        });
+        const d = await res.json();
+        if (d.success) {
+          appState.isMirroring = true;
+          renderUI();
+          setFooterStatus('Layar HP berhasil dibuka!', true);
+          showToast('Sesi mirroring aktif!');
+        } else {
+          showToast(`Gagal: ${d.message}`);
+          setFooterStatus(d.message, false);
+        }
+      } catch (err) {
+        showToast('Gagal menghubungi backend Scrcpy');
+      }
+    }
+
+    async function stopMirroring() {
+      try {
+        await fetch('/api/mirror/stop', { method: 'POST' });
+        appState.isMirroring = false;
+        renderUI();
+        setFooterStatus('Sesi mirroring dihentikan.', false);
+        showToast('Layar mirroring ditutup');
+      } catch (e) {}
+    }
+
+    async function autoConnectWifi() {
+      const ip = dom.inputIpHp.value.trim() || '192.168.1.2';
+      appState.ipAddress = ip;
+      setFooterStatus(`Memindai port ADB aktif di ${ip}...`, true);
+      showToast(`Mencari port ADB di ${ip}...`);
+
+      try {
+        const res = await fetch('/api/wifi/autoconnect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip })\n        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(d.message);
+          setFooterStatus(`Tersambung ke ${ip} via Wi-Fi!`, true);
+          syncStatusFromBackend();
+        } else {
+          showToast(d.message);
+          setFooterStatus(d.message, false);
+        }
+      } catch (e) {\n        showToast('Gagal memindai Wi-Fi');
+      }
+    }
+
+    async function switchWifiViaUsb() {
+      setFooterStatus('Mengaktifkan mode TCP/IP via USB...', true);
+      showToast('Mengaktifkan port 5555...');
+      try {
+        const res = await fetch('/api/wifi/tcpip', { method: 'POST' });
+        const d = await res.json();
+        showToast(d.message);
+        setFooterStatus(d.message, d.success);
+      } catch (e) {
+        showToast('Gagal switch TCP/IP');
+      }
+    }
+
+    async function sendNavKey(keyName) {
+      try {
+        await fetch('/api/phone/nav', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: keyName })
+        });
+        showToast(`Navigasi: ${keyName.toUpperCase()}`);
+      } catch (e) {}
+    }
+
+    async function launchPhoneApp(appName) {
+      try {
+        await fetch('/api/phone/app', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ app: appName })
+        });
+        showToast(`Membuka: ${appName.toUpperCase()}`);
+      } catch (e) {}
+    }
+
+    async function wakePhone() {
+      try {
+        await fetch('/api/phone/power', { method: 'POST' });
+        showToast('Tombol Power ditekan');
+      } catch (e) {}
+    }
+
+    async function restartAdbServer() {
+      setFooterStatus('Memulai ulang ADB Server...', false);
+      showToast('Menjalankan adb kill-server...');
+      try {
+        const res = await fetch('/api/adb/restart', { method: 'POST' });
+        const d = await res.json();
+        showToast(d.message);
+        setFooterStatus('ADB Server online. Perangkat siap!', true);
+        syncStatusFromBackend();
+      } catch (e) {
+        showToast('Gagal restart ADB');
+      }
+    }
+
+    function updatePhoneClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const str = `${hh}:${mm}`;
+      dom.phoneClock.textContent = str;
+      dom.phoneBigClock.textContent = str;
+    }
+
+    // Event Bindings
+    dom.btnStartMirror.addEventListener('click', startMirroring);
+    dom.btnStopMirror.addEventListener('click', stopMirroring);
+    dom.btnAutoWifi.addEventListener('click', autoConnectWifi);
+    dom.btnSwitchWifiUsb.addEventListener('click', switchWifiViaUsb);
+    dom.btnWakePhone.addEventListener('click', wakePhone);
+    dom.btnRestartAdb.addEventListener('click', restartAdbServer);
+
+    dom.btnRefreshDevice.addEventListener('click', () => {
+      dom.refreshIcon.classList.add('animate-spin');
+      syncStatusFromBackend().then(() => {
+        setTimeout(() => dom.refreshIcon.classList.remove('animate-spin'), 600);
+        showToast('Status perangkat diperbarui');
+      });
+    });
+
+    dom.btnCopyId.addEventListener('click', () => copyText(dom.deviceIdText.textContent.trim(), 'ID perangkat berhasil disalin!'));
+    dom.btnCopyCmd.addEventListener('click', () => copyText(buildScrcpyCommand(), 'Perintah scrcpy disalin ke clipboard!'));
+
+    dom.btnViewCompact.addEventListener('click', () => { appState.viewMode = 'compact'; renderUI(); });
+    dom.btnViewStudio.addEventListener('click', () => { appState.viewMode = 'studio'; renderUI(); });
+    dom.btnToggleMax.addEventListener('click', () => {
+      if (appState.viewMode === 'compact') appState.viewMode = 'studio';
+      else appState.isExpanded = !appState.isExpanded;
+      renderUI();
+    });
+    dom.btnCloseApp.addEventListener('click', () => {
+      fetch('/api/app/quit', { method: 'POST' });
+      window.close();
+    });
+
+    dom.radio720.addEventListener('change', () => { appState.resolution = '720'; renderUI(); });
+    dom.radio1080.addEventListener('change', () => { appState.resolution = '1080'; renderUI(); });
+    dom.radio4k.addEventListener('change', () => { appState.resolution = '4k'; renderUI(); });
+    dom.chkAudio.addEventListener('change', (e) => { appState.enableAudio = e.target.checked; renderUI(); });
+    dom.chkTurnScreenOff.addEventListener('change', (e) => { appState.turnScreenOff = e.target.checked; renderUI(); });
+    dom.chkAlwaysOnTop.addEventListener('change', (e) => { appState.alwaysOnTop = e.target.checked; renderUI(); });
+    dom.chkGameMode.addEventListener('change', (e) => { appState.gameMode = e.target.checked; renderUI(); });
+    dom.chkFullscreen.addEventListener('change', (e) => { appState.fullscreen = e.target.checked; renderUI(); });
+    dom.inputIpHp.addEventListener('input', (e) => { appState.ipAddress = e.target.value.trim() || '192.168.1.2'; renderUI(); });
+
+    // Modal Pairing
+    function togglePairingModal(show) {
+      if (show) {
+        dom.pairIp.value = appState.ipAddress;
+        dom.pairingModal.classList.remove('hidden');
+      } else {
+        dom.pairingModal.classList.add('hidden');
+      }
+    }
+    dom.btnOpenPairing.addEventListener('click', () => togglePairingModal(true));
+    dom.btnClosePairing.addEventListener('click', () => togglePairingModal(false));
+    dom.btnCancelPairing.addEventListener('click', () => togglePairingModal(false));
+    dom.pairingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ip = dom.pairIp.value.trim();
+      const port = dom.pairPort.value.trim();
+      const code = dom.pairCode.value.trim();
+      try {
+        const res = await fetch('/api/wifi/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip, port, code })
+        });
+        const d = await res.json();
+        showToast(d.message);
+        togglePairingModal(false);
+        syncStatusFromBackend();
+      } catch (err) {
+        showToast('Pairing error');
+      }
+    });
+
+    // Inisialisasi
+    updatePhoneClock();
+    setInterval(updatePhoneClock, 10000);
+    syncStatusFromBackend();
+    setInterval(syncStatusFromBackend, 2500);
+  </script>
+</body>
+</html>
