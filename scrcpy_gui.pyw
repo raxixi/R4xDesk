@@ -557,18 +557,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         btn_lang = FlatOutlineButton(row1, text=self.tr("lang_toggle"), font=("Segoe UI", 8, "bold"), padx=10, pady=4, command=self.toggle_lang)
         btn_lang.pack(side="right", padx=(8, 0), pady=4)
 
-        gpu_badge = tk.Label(
-            row1,
-            text=self.tr("hw_badge"),
-            font=("Segoe UI", 8, "bold"),
-            fg=t["GPU_FG"],
-            bg=t["GPU_BG"],
-            relief="solid",
-            bd=1,
-            padx=10,
-            pady=4
-        )
-        gpu_badge.pack(side="right", pady=4)
+
 
     def _build_card_device(self, parent=None):
         card = tk.Frame(parent or self, bg=BG_CARD, highlightbackground=BD_CARD, highlightthickness=1, padx=14, pady=8)
