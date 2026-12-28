@@ -359,7 +359,6 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.var_always_on_top = tk.BooleanVar(value=True)
         self.var_turn_screen_off = tk.BooleanVar(value=False)
         self.var_fullscreen = tk.BooleanVar(value=False)
-        self.var_stretched = tk.BooleanVar(value=True)
         self.var_auto_open = tk.BooleanVar(value=False)
         self.var_dex_mode = tk.BooleanVar(value=False)
         self.var_max_fps = tk.StringVar(value="60")
@@ -919,17 +918,6 @@ class ScrcpyMinimalistApp(tk.Tk):
         )
         cb_full.pack(side="left")
 
-        cb_stretched = tk.Checkbutton(
-            sw_row2, 
-            text="Layar Penuh Rapat (Stretched / Tanpa Sisa Hitam)", 
-            variable=self.var_stretched, 
-            font=("Segoe UI", 8, "bold"), 
-            fg=TXT_DARK, 
-            bg=BG_CARD, 
-            activebackground=BG_CARD, 
-            selectcolor=BG_CARD
-        )
-        cb_stretched.pack(side="left", padx=(10, 0))
 
     def _build_card_quick_tools(self, parent=None):
         card = tk.Frame(parent or self, bg=BG_CARD, highlightbackground=BD_CARD, highlightthickness=1, padx=14, pady=8)
@@ -1639,9 +1627,6 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         if self.var_fullscreen.get() and not is_multi:
             args.append("--fullscreen")
-
-        if self.var_stretched.get():
-            args.append("--render-fit=stretched")
 
         if self.var_always_on_top.get() and (not self.var_fullscreen.get() or is_multi):
             args.append("--always-on-top")
