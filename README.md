@@ -1,4 +1,4 @@
-# RapScrcpy (`R4xDesk`)
+# R4xDesk
 
 Desktop GUI ringan untuk **Android Screen Mirroring & Mode DeX (`1920x1080`)** di Windows — dilengkapi **Wireless Debugging QR Auto-Pairing**, kontrol FPS (`30–144`), dan **engine audio routing kustom `auto:dex`** (suara aplikasi di DeX → Laptop, suara aplikasi di layar HP → tetap di HP).
 
@@ -20,8 +20,8 @@ Desktop GUI ringan untuk **Android Screen Mirroring & Mode DeX (`1920x1080`)** d
 ## Cara Install
 1. Clone repository atau unduh dari **Releases**:
    ```powershell
-   git clone https://github.com/raxixi/RapScrcpy.git
-   cd RapScrcpy
+   git clone https://github.com/raxixi/R4xDesk.git
+   cd R4xDesk
    ```
 2. Pasang dependensi Python:
    ```powershell
@@ -38,21 +38,21 @@ Desktop GUI ringan untuk **Android Screen Mirroring & Mode DeX (`1920x1080`)** d
 2. Aktifkan **Debugging USB** (atau **Debugging Nirkabel** untuk mode Wi-Fi).
 3. Pilih salah satu cara koneksi:
    - **Kabel USB:** colok kabel data ke laptop → setujui **Allow USB debugging** di HP.
-   - **Kode QR (Wi-Fi):** buka **Debugging Nirkabel → Sambungkan perangkat dengan kode QR** di HP → klik **`Sambungkan via Kode QR`** di `RapScrcpy` → pindai QR → laptop otomatis melakukan `adb pair` & `adb connect`.
+   - **Kode QR (Wi-Fi):** buka **Debugging Nirkabel → Sambungkan perangkat dengan kode QR** di HP → klik **`Sambungkan via Kode QR`** di `R4xDesk` → pindai QR → laptop otomatis melakukan `adb pair` & `adb connect`.
    - **PIN 6-Digit:** klik **`Pairing Nirkabel`** lalu masukkan IP, Port Pairing, dan PIN.
 
 ## Alur Pakai (Workflow)
-1. Buka **`RapScrcpy`** (`pythonw scrcpy_gui.pyw`).
+1. Buka **`R4xDesk`** (`pythonw scrcpy_gui.pyw`).
 2. Pastikan perangkat terdeteksi (indikator hijau).
 3. Pilih mode & kualitas:
    - Centang **`Mode DeX (1080p)`** untuk desktop virtual terpisah.
    - Atur **`FPS`** (`60` untuk Wi-Fi stabil, `120–144` untuk USB).
    - Atur **`Audio:`** → pilih **`auto:dex`** agar suara DeX hanya keluar di laptop dan suara aplikasi HP tetap di HP.
-4. Klik **`Mulai`** — jendela `RapScrcpy` langsung terbuka.
+4. Klik **`Mulai`** — jendela `R4xDesk` langsung terbuka.
 5. Untuk **mengakhiri & mematikan virtual display DeX**, cukup tutup jendela mirroring (`X`).
 
 ## Ekosistem R4x
-- Desktop Client: [RapScrcpy (`R4xDesk`)](https://github.com/raxixi/RapScrcpy)
+- Desktop Client: [R4xDesk (`R4xDesk`)](https://github.com/raxixi/R4xDesk)
 - Android TV / STB Receiver: [R4xCast](https://github.com/raxixi/R4xCast)
 - Virtual Controller: [R4xPad](https://github.com/raxixi/R4xPad)
 - Portofolio: [raxixi.loc.cc](https://raxixi.loc.cc)
