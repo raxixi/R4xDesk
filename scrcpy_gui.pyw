@@ -1670,8 +1670,10 @@ class ScrcpyMinimalistApp(tk.Tk):
         am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
         if am == "laptop":
             args += ["--audio-source=output", "--audio-codec=aac"]
-        elif am in ("both", "auto:dex"):
+        elif am == "both":
             args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
+        elif am == "auto:dex":
+            args += ["--audio-source=playback", "--audio-codec=aac"]
         else:
             args.append("--no-audio")
 
@@ -1699,8 +1701,10 @@ class ScrcpyMinimalistApp(tk.Tk):
             am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
             if am == "laptop":
                 args += ["--audio-source=output", "--audio-codec=aac"]
-            elif am in ("both", "auto:dex"):
+            elif am == "both":
                 args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
+            elif am == "auto:dex":
+                args += ["--audio-source=playback", "--audio-codec=aac"]
             else:
                 args.append("--no-audio")
         elif self.var_game_mode.get():
