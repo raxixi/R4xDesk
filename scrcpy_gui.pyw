@@ -19,11 +19,9 @@ from PIL import Image, ImageTk
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 APP_VERSION = "1.0.0"
-GITHUB_OWNER = "raxixi"
-GITHUB_REPO = "raxixi/RapScrcpy"
-GITHUB_URL = "https://github.com/raxixi/RapScrcpy"
-GITHUB_PROFILE_URL = "https://github.com/raxixi"
-GITHUB_RELEASES_API = "https://api.github.com/repos/raxixi/RapScrcpy/releases/latest"
+UPDATE_SITE_URL = "https://raxixi.loc.cc/"
+UPDATE_MANIFEST_URL = "https://raxixi.loc.cc/r4xdesk-version.json"
+UPDATE_SITE_LABEL = "raxixi.loc.cc"
 ADB_BIN = os.path.join(BASE_DIR, "adb.exe")
 SCRCPY_BIN = os.path.join(BASE_DIR, "scrcpy.exe")
 
@@ -157,17 +155,17 @@ I18N = {
         "unauth_sub": "Unlock your Android phone and approve USB debugging.",
         "scanning": "Scanning mDNS and local Wi-Fi subnet...",
         "open_all": "OPEN ALL ({n} devices)",
-        "qr_title": "Connect via QR Code - RapScrcpy",
+        "qr_title": "Connect via QR Code - R4xDesk",
         "qr_tab_web": "Browser Remote (:5000)",
         "qr_hint": "Scan this QR code with your Android camera or browser to open the remote session.",
         "check_update": "Check Update",
-        "checking_update": "Checking GitHub for updates...",
+        "checking_update": "Checking raxixi.loc.cc for updates...",
         "update_avail_title": "Update Available",
         "update_latest_title": "Up to Date",
         "update_err_title": "Update Check Failed",
-        "open_github": "Open GitHub",
+        "open_github": "Open Website",
         "visit_profile": "More by @raxixi",
-        "star_note": "If RapScrcpy helps you, consider starring the repo on GitHub.",
+        "star_note": "Visit raxixi.loc.cc for the latest R4xDesk releases and setup guides.",
         "copy_id": "Copy ID",
         "mirror_hdr": "MIRRORING CONTROL",
         "idle": "Idle",
@@ -228,17 +226,17 @@ I18N = {
         "unauth_sub": "Buka kunci layar HP Android lalu setujui dialog USB debugging.",
         "scanning": "Memindai mDNS dan jaringan Wi-Fi lokal...",
         "open_all": "BUKA SEMUA ({n} perangkat)",
-        "qr_title": "Sambungkan via Kode QR - RapScrcpy",
+        "qr_title": "Sambungkan via Kode QR - R4xDesk",
         "qr_tab_web": "Remote Browser (:5000)",
         "qr_hint": "Pindai kode QR ini dari kamera atau browser HP Android untuk membuka sesi remote.",
         "check_update": "Cek Update",
-        "checking_update": "Memeriksa pembaruan di GitHub...",
+        "checking_update": "Memeriksa pembaruan di raxixi.loc.cc...",
         "update_avail_title": "Pembaruan Tersedia",
         "update_latest_title": "Sudah Versi Terbaru",
         "update_err_title": "Gagal Cek Update",
-        "open_github": "Buka GitHub",
+        "open_github": "Buka Website",
         "visit_profile": "Proyek lain @raxixi",
-        "star_note": "Jika RapScrcpy membantu, dukung dengan star di GitHub.",
+        "star_note": "Kunjungi raxixi.loc.cc untuk rilis R4xDesk terbaru dan panduan setup.",
         "copy_id": "Salin ID",
         "mirror_hdr": "KONTROL UTAMA MIRRORING",
         "idle": "Siaga",
@@ -381,7 +379,7 @@ class ScrcpyMinimalistApp(tk.Tk):
     def __init__(self):
         super().__init__()
 
-        self.title("RapScrcpy - Android Display & Device Manager")
+        self.title("R4xDesk - Android Display & Device Manager")
         self.geometry("980x640")
         self.resizable(True, True)
         self.minsize(880, 560)
@@ -1268,13 +1266,13 @@ class ScrcpyMinimalistApp(tk.Tk):
 
         lbl_gh = tk.Label(
             footer,
-            text=f"v{APP_VERSION} · github.com/{GITHUB_OWNER}",
+            text=f"v{APP_VERSION} · {UPDATE_SITE_LABEL}",
             font=("Segoe UI", 8, "underline"),
             fg=TXT_MUTED,
             bg=BG_APP,
             cursor="hand2"
         )
-        lbl_gh.bind("<Button-1>", lambda e: webbrowser.open(GITHUB_URL))
+        lbl_gh.bind("<Button-1>", lambda e: webbrowser.open(UPDATE_SITE_URL))
         lbl_gh.pack(side="right", padx=(0, 10))
 
     def log(self, text):
@@ -1295,18 +1293,19 @@ class ScrcpyMinimalistApp(tk.Tk):
         def worker():
             try:
                 req = urllib.request.Request(
-                    GITHUB_RELEASES_API,
-                    headers={"User-Agent": f"RapScrcpy/{APP_VERSION}", "Accept": "application/vnd.github+json"},
+                    UPDATE_MANIFEST_URL,
+                    headers={"User-Agent": f"R4xDesk/{APP_VERSION}", "Accept": "application/json"},
                 )
                 with urllib.request.urlopen(req, timeout=8) as resp:
                     data = json.loads(resp.read().decode("utf-8", errors="replace"))
-                tag = str(data.get("tag_name") or "").strip()
-                html_url = str(data.get("html_url") or GITHUB_URL)
-                body = str(data.get("body") or "").strip()
+                tag = str(data.get("version") or data.get("versionName") or data.get("tag_name") or "").strip()
+                dl_url = str(data.get("url") or UPDATE_SITE_URL)
+                body = str(data.get("notes") or data.get("body") or "").strip()
                 has_new = bool(tag) and self._parse_ver(tag) > self._parse_ver(APP_VERSION)
-                self.after(0, lambda: self._show_update_dialog(True, has_new, tag or f"v{APP_VERSION}", html_url, body, ""))
+                disp_tag = tag if tag.startswith("v") else f"v{tag}"
+                self.after(0, lambda: self._show_update_dialog(True, has_new, disp_tag if tag else f"v{APP_VERSION}", dl_url, body, ""))
             except Exception as exc:
-                self.after(0, lambda: self._show_update_dialog(False, False, f"v{APP_VERSION}", GITHUB_URL, "", str(exc)))
+                self.after(0, lambda: self._show_update_dialog(False, False, f"v{APP_VERSION}", UPDATE_SITE_URL, "", str(exc)))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -1328,23 +1327,22 @@ class ScrcpyMinimalistApp(tk.Tk):
         card.pack(fill="both", expand=True, padx=14, pady=14)
 
         if has_new:
-            hdr = f"RapScrcpy {latest_tag} is available (current: v{APP_VERSION})" if self.lang == "en" else f"RapScrcpy {latest_tag} tersedia (terpasang: v{APP_VERSION})"
-            detail = (notes[:260] + "...") if len(notes) > 260 else (notes or GITHUB_REPO)
+            hdr = f"R4xDesk {latest_tag} is available (current: v{APP_VERSION})" if self.lang == "en" else f"R4xDesk {latest_tag} tersedia (terpasang: v{APP_VERSION})"
+            detail = (notes[:260] + "...") if len(notes) > 260 else (notes or UPDATE_SITE_LABEL)
         elif ok:
-            hdr = f"RapScrcpy v{APP_VERSION} is up to date." if self.lang == "en" else f"RapScrcpy v{APP_VERSION} sudah versi terbaru."
+            hdr = f"R4xDesk v{APP_VERSION} is up to date." if self.lang == "en" else f"R4xDesk v{APP_VERSION} sudah versi terbaru."
             detail = self.tr("star_note")
         else:
-            hdr = "Could not reach GitHub Releases API." if self.lang == "en" else "Tidak dapat terhubung ke GitHub Releases."
-            detail = f"{err}\n\n{GITHUB_URL}" if err else GITHUB_URL
+            hdr = "Could not reach update server." if self.lang == "en" else "Tidak dapat terhubung ke server update."
+            detail = f"{err}\n\n{UPDATE_SITE_URL}" if err else UPDATE_SITE_URL
 
         tk.Label(card, text=hdr, font=("Segoe UI", 10, "bold"), fg=t["TXT_BLACK"], bg=t["BG_CARD"], wraplength=355, justify="left").pack(anchor="w", pady=(0, 8))
         tk.Label(card, text=detail, font=("Segoe UI", 9), fg=t["TXT_MUTED"], bg=t["BG_CARD"], wraplength=355, justify="left").pack(anchor="w", pady=(0, 12))
-        tk.Label(card, text=f"Repository: {GITHUB_URL}", font=("Consolas", 8), fg=t["TITLE_SCRCPY"], bg=t["BG_CARD"]).pack(anchor="w", pady=(0, 12))
+        tk.Label(card, text=f"Website: {UPDATE_SITE_URL}", font=("Consolas", 8), fg=t["TITLE_SCRCPY"], bg=t["BG_CARD"]).pack(anchor="w", pady=(0, 12))
 
         btns = tk.Frame(card, bg=t["BG_CARD"])
         btns.pack(fill="x", side="bottom")
         SolidHeroButton(btns, text=self.tr("open_github"), font=("Segoe UI", 8, "bold"), padx=12, pady=5, command=lambda: webbrowser.open(url)).pack(side="left", padx=(0, 6))
-        FlatOutlineButton(btns, text=self.tr("visit_profile"), font=("Segoe UI", 8), padx=10, pady=5, command=lambda: webbrowser.open(GITHUB_PROFILE_URL)).pack(side="left")
         FlatOutlineButton(btns, text="Close" if self.lang == "en" else "Tutup", font=("Segoe UI", 8), padx=10, pady=5, command=win.destroy).pack(side="right")
 
     def _run_cmd(self, cmd_list, timeout=8):
