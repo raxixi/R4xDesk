@@ -1840,172 +1840,159 @@ class ScrcpyMinimalistApp(tk.Tk):
         t = self.theme
         qr_win = tk.Toplevel(self)
         qr_win.title(self.tr("qr_title"))
-        qr_win.geometry("480x640")
+        qr_win.geometry("480x590")
         qr_win.resizable(False, False)
         qr_win.configure(bg=t["BG_APP"])
         qr_win.transient(self)
         qr_win.grab_set()
 
+        stop_evt = threading.Event()
+        paired_evt = threading.Event()
+
+        def on_close():
+            stop_evt.set()
+            qr_win.destroy()
+
+        qr_win.protocol("WM_DELETE_WINDOW", on_close)
+
         header_f = tk.Frame(qr_win, bg=t["BG_APP"])
-        header_f.pack(fill="x", padx=20, pady=(16, 10))
+        header_f.pack(fill="x", padx=20, pady=(16, 8))
 
         tk.Label(header_f, text=self.tr("qr_hdr"), font=("Segoe UI", 13, "bold"), fg=t["TXT_BLACK"], bg=t["BG_APP"]).pack(anchor="w")
-        tk.Label(header_f, text=self.tr("qr_sub"), font=("Segoe UI", 8), fg=t["TXT_MUTED"], bg=t["BG_APP"]).pack(anchor="w", pady=(2, 0))
-
-        tab_row = tk.Frame(qr_win, bg=t["BG_APP"])
-        tab_row.pack(fill="x", padx=20, pady=(0, 10))
-
-        btn_tab1 = FlatOutlineButton(tab_row, text=self.tr("qr_tab_web"), font=("Segoe UI", 8, "bold"), pady=6)
-        btn_tab1.pack(side="left", fill="x", expand=True, padx=(0, 3))
-
-        btn_tab2 = FlatOutlineButton(tab_row, text="⚡ ADB Wireless Debugging", font=("Segoe UI", 8, "bold"), pady=6)
-        btn_tab2.pack(side="right", fill="x", expand=True, padx=(3, 0))
+        tk.Label(header_f, text=self.tr("qr_adb_hint"), font=("Segoe UI", 8), fg=t["TXT_MUTED"], bg=t["BG_APP"], wraplength=430, justify="left").pack(anchor="w", pady=(3, 0))
 
         card = tk.Frame(qr_win, bg=t["BG_CARD"], highlightbackground=t["BD_CARD"], highlightthickness=1, padx=16, pady=12)
-        card.pack(fill="both", expand=True, padx=20, pady=(0, 12))
+        card.pack(fill="both", expand=True, padx=20, pady=(0, 14))
 
-        qr_box = tk.Label(card, bg="#FFFFFF", relief="solid", bd=1)
-        qr_box.pack(pady=(4, 8))
+        svc_suffix = "".join(random.choices(string.ascii_lowercase + string.digits, k=6))
+        svc_name = f"r4xdesk-{svc_suffix}"
+        rand_pin = "".join(random.choices(string.digits, k=6))
+        adb_qr_str = f"WIFI:T:ADB;S:{svc_name};P:{rand_pin};;"
 
-        lbl_desc = tk.Label(card, text="", font=("Segoe UI", 9), fg=t["TXT_DARK"], bg=t["BG_CARD"], justify="center", wraplength=400)
-        lbl_desc.pack(pady=(0, 8))
+        qr = qrcode.QRCode(box_size=6, border=2)
+        qr.add_data(adb_qr_str)
+        qr.make(fit=True)
+        qr_photo = ImageTk.PhotoImage(qr.make_image(fill_color="black", back_color="white"))
+
+        qr_box = tk.Label(card, image=qr_photo, bg="#FFFFFF", relief="solid", bd=1)
+        qr_box.image = qr_photo
+        qr_box.pack(pady=(6, 10))
 
         badge_row = tk.Frame(card, bg=t["BG_CARD"])
-        badge_row.pack(fill="x", pady=(0, 8))
+        badge_row.pack(fill="x", pady=(0, 10))
 
-        lbl_info_badge = tk.Label(
-            badge_row, 
-            text="", 
-            font=("Consolas", 9, "bold"), 
-            fg=t["TXT_BLACK"], 
-            bg=t["BG_APP"], 
-            relief="solid", 
-            bd=1, 
-            padx=10, 
-            pady=4
-        )
-        lbl_info_badge.pack(side="left", fill="x", expand=True, padx=(0, 6))
+        tk.Label(
+            badge_row,
+            text=f"PIN Pairing: {rand_pin}",
+            font=("Consolas", 10, "bold"),
+            fg=t["TXT_BLACK"],
+            bg=t["BG_APP"],
+            relief="solid",
+            bd=1,
+            padx=10,
+            pady=5,
+        ).pack(side="left", fill="x", expand=True, padx=(0, 6))
 
-        btn_action_aux = FlatOutlineButton(badge_row, text=self.tr("copy_btn"), font=("Segoe UI", 8, "bold"), padx=10, pady=3)
-        btn_action_aux.pack(side="right")
+        def copy_pin():
+            qr_win.clipboard_clear()
+            qr_win.clipboard_append(rand_pin)
+            self.log(f"PIN disalin: {rand_pin}")
 
-        extra_box = tk.Frame(card, bg=t["BG_APP"], highlightbackground=t["BD_CARD"], highlightthickness=1, padx=10, pady=8)
+        FlatOutlineButton(badge_row, text=self.tr("copy_pin"), font=("Segoe UI", 8, "bold"), padx=10, pady=4, command=copy_pin).pack(side="right")
+
+        extra_box = tk.Frame(card, bg=t["BG_APP"], highlightbackground=t["BD_CARD"], highlightthickness=1, padx=10, pady=10)
         extra_box.pack(fill="x", pady=(2, 2))
 
-        lbl_extra_status = tk.Label(extra_box, text="Mengecek jaringan...", font=("Segoe UI", 8, "bold"), fg=t["TXT_MUTED"], bg=t["BG_APP"])
-        lbl_extra_status.pack(anchor="w")
+        lbl_status = tk.Label(extra_box, text="Menunggu HP scan QR (_adb-tls-pairing._tcp)...", font=("Segoe UI", 8, "bold"), fg=t["TXT_MUTED"], bg=t["BG_APP"], wraplength=390, justify="left")
+        lbl_status.pack(anchor="w")
 
-        btn_extra_action = SolidHeroButton(extra_box, text=self.tr("auto_scan_btn"), font=("Segoe UI", 9, "bold"), pady=6)
-        btn_extra_action.pack(fill="x", pady=(6, 0))
-
-        local_ip = get_local_ip()
-        web_url = f"http://{local_ip}:5000"
-
-        rand_pin = "".join(random.choices(string.digits, k=6))
-        adb_qr_str = f"WIFI:T:ADB;S:scrcpy-hype10;P:{rand_pin};;"
-
-        qr_images = {}
-
-        def make_qr_image(data_text):
-            qr = qrcode.QRCode(box_size=5, border=2)
-            qr.add_data(data_text)
-            qr.make(fit=True)
-            pil_img = qr.make_image(fill_color="black", back_color="white")
-            return ImageTk.PhotoImage(pil_img)
-
-        qr_images["web"] = make_qr_image(web_url)
-        qr_images["adb"] = make_qr_image(adb_qr_str)
-
-        def copy_clip(val):
-            qr_win.clipboard_clear()
-            qr_win.clipboard_append(val)
-            self.log(f"Berhasil disalin: {val}")
-
-        def show_tab_web():
-            btn_tab1.configure(bg=t["HERO_BG"], fg=t["HERO_FG"])
-            btn_tab2.configure(bg=t["BTN_OUTLINE_BG"], fg=t["BTN_OUTLINE_FG"])
-
-            qr_box.configure(image=qr_images["web"])
-            lbl_desc.configure(
-                text=self.tr("qr_hint")
-            )
-            lbl_info_badge.configure(text=web_url)
-            btn_action_aux.configure(text=self.tr("copy_url"), command=lambda: copy_clip(web_url))
-
-            lbl_extra_status.configure(text="● Server Remote Layar Laptop aktif pada Port 5000 (Rust Native).", fg="#166534" if t["name"] == "light" else "#34D399")
-            btn_extra_action.configure(
-                text=self.tr("open_browser"), 
-                command=lambda: os.system(f"start {web_url}")
-            )
-
-        def show_tab_adb():
-            btn_tab2.configure(bg=t["HERO_BG"], fg=t["HERO_FG"])
-            btn_tab1.configure(bg=t["BTN_OUTLINE_BG"], fg=t["BTN_OUTLINE_FG"])
-
-            qr_box.configure(image=qr_images["adb"])
-            lbl_desc.configure(
-                text=self.tr("qr_adb_hint")
-            )
-            lbl_info_badge.configure(text=f"PIN Pairing: {rand_pin}")
-            btn_action_aux.configure(text=self.tr("copy_pin"), command=lambda: copy_clip(rand_pin))
-
-            do_scan_mdns()
-
-        def do_scan_mdns():
-            lbl_extra_status.configure(text=self.tr("scanning_adb"), fg=t["TXT_MUTED"])
-            qr_win.update()
-
-            def bg_scan():
-                out = self._run_cmd([ADB_BIN, "mdns", "services"])
-                detected = []
-                for line in out.splitlines():
-                    parts = line.split()
-                    if len(parts) >= 3 and "_adb._tcp" in line:
-                        detected.append((parts[0], parts[1], parts[2]))
-
-                if detected:
-                    name, s_type, hostport = detected[0]
-                    lbl_extra_status.after(0, lambda: lbl_extra_status.configure(
-                        text=f"✓ HP Terdeteksi via mDNS: {hostport}", fg="#166534" if t["name"] == "light" else "#34D399"
-                    ))
-                    btn_extra_action.after(0, lambda: btn_extra_action.configure(
-                        text=f"Sambungkan ke {hostport}", 
-                        command=lambda: connect_and_close(hostport)
-                    ))
-                else:
-                    dev_out = self._run_cmd([ADB_BIN, "devices", "-l"])
-                    cur_ip = self.ent_ip.get().strip().split(":")[0] or "192.168.1.2"
-                    if f"{cur_ip}:5555" in dev_out:
-                        lbl_extra_status.after(0, lambda: lbl_extra_status.configure(
-                            text=f"✓ HP Siap di {cur_ip}:5555!", fg="#166534" if t["name"] == "light" else "#34D399"
-                        ))
-                        btn_extra_action.after(0, lambda: btn_extra_action.configure(
-                            text=self.tr("open_now"), 
-                            command=lambda: connect_and_close(f"{cur_ip}:5555")
-                        ))
-                    else:
-                        lbl_extra_status.after(0, lambda: lbl_extra_status.configure(
-                            text=self.tr("no_device_adb"), fg="#DC2626"
-                        ))
-                        btn_extra_action.after(0, lambda: btn_extra_action.configure(
-                            text=self.tr("rescan_btn"), 
-                            command=do_scan_mdns
-                        ))
-
-            threading.Thread(target=bg_scan, daemon=True).start()
+        def set_status(msg, color=None):
+            if stop_evt.is_set():
+                return
+            try:
+                qr_win.after(0, lambda: lbl_status.configure(text=msg, fg=color or t["TXT_MUTED"]))
+            except Exception:
+                pass
 
         def connect_and_close(target_hostport):
+            stop_evt.set()
             self.log(f"Menyambungkan ke {target_hostport}...")
             res = self._run_cmd([ADB_BIN, "connect", target_hostport])
             self.log(res)
+            try:
+                self.ent_ip.delete(0, "end")
+                self.ent_ip.insert(0, target_hostport)
+            except Exception:
+                pass
             self.check_device_status()
-            qr_win.destroy()
+            try:
+                qr_win.destroy()
+            except Exception:
+                pass
             if "connected to" in res.lower() or "already connected" in res.lower():
                 self.launch_scrcpy()
 
-        btn_tab1.configure(command=show_tab_web)
-        btn_tab2.configure(command=show_tab_adb)
-        show_tab_web()
+        def parse_mdns(out_text):
+            pairing = []
+            connect = []
+            for line in out_text.splitlines():
+                parts = line.split()
+                if len(parts) < 3:
+                    continue
+                hostport = parts[-1]
+                if "_adb-tls-pairing._tcp" in line:
+                    pairing.append((parts[0], hostport))
+                elif "_adb-tls-connect._tcp" in line or "_adb._tcp" in line:
+                    connect.append((parts[0], hostport))
+            return pairing, connect
+
+        def mdns_loop():
+            ok_col = "#166534" if t["name"] == "light" else "#34D399"
+            err_col = "#DC2626" if t["name"] == "light" else "#F87171"
+            while not stop_evt.is_set():
+                out = self._run_cmd([ADB_BIN, "mdns", "services"])
+                pairing_list, connect_list = parse_mdns(out)
+
+                if pairing_list and not paired_evt.is_set():
+                    name, pair_hp = pairing_list[0]
+                    set_status(f"Terdeteksi pairing {pair_hp}, menjalankan adb pair...", ok_col)
+                    pair_res = self._run_cmd([ADB_BIN, "pair", pair_hp, rand_pin])
+                    self.log(pair_res)
+                    if "successfully paired" in pair_res.lower():
+                        paired_evt.set()
+                        set_status("Pairing sukses! Mencari endpoint koneksi...", ok_col)
+                    else:
+                        set_status(f"Pairing gagal: {pair_res.strip()[:120]}", err_col)
+
+                if connect_list:
+                    _, conn_hp = connect_list[0]
+                    if paired_evt.is_set():
+                        set_status(f"Menyambungkan ke {conn_hp}...", ok_col)
+                        qr_win.after(0, lambda hp=conn_hp: connect_and_close(hp))
+                        return
+                    else:
+                        try:
+                            qr_win.after(0, lambda hp=conn_hp: (
+                                lbl_status.configure(text=f"HP terdeteksi di {hp}. Klik tombol di bawah untuk sambung.", fg=ok_col),
+                                btn_action.configure(text=f"Sambungkan ke {hp}", command=lambda h=hp: connect_and_close(h)),
+                            ))
+                        except Exception:
+                            pass
+
+                stop_evt.wait(1.5)
+
+        def manual_rescan():
+            out = self._run_cmd([ADB_BIN, "mdns", "services"])
+            _, connect_list = parse_mdns(out)
+            if connect_list:
+                connect_and_close(connect_list[0][1])
+            else:
+                set_status("Belum ada HP terdeteksi via mDNS. Pastikan Wi-Fi sama & Wireless Debugging aktif.")
+
+        btn_action = SolidHeroButton(extra_box, text=self.tr("rescan_btn"), font=("Segoe UI", 9, "bold"), pady=6, command=manual_rescan)
+        btn_action.pack(fill="x", pady=(8, 0))
+
+        threading.Thread(target=mdns_loop, daemon=True).start()
 
     def open_pair_dialog(self):
         pair_win = tk.Toplevel(self)
