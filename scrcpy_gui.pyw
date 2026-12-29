@@ -914,8 +914,8 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.audio_combo = ttk.Combobox(
             sw_row1,
             textvariable=self.var_audio_mode,
-            values=["off", "laptop", "both"],
-            width=7,
+            values=["off", "laptop", "both", "auto:dex"],
+            width=9,
             state="readonly",
             font=("Segoe UI", 8),
         )
@@ -1670,7 +1670,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
         if am == "laptop":
             args += ["--audio-source=output", "--audio-codec=aac"]
-        elif am == "both":
+        elif am in ("both", "auto:dex"):
             args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
         else:
             args.append("--no-audio")
@@ -1699,13 +1699,19 @@ class ScrcpyMinimalistApp(tk.Tk):
             am = self.var_audio_mode.get() if hasattr(self, "var_audio_mode") else "off"
             if am == "laptop":
                 args += ["--audio-source=output", "--audio-codec=aac"]
-            elif am == "both":
+            elif am in ("both", "auto:dex"):
                 args += ["--audio-source=playback", "--audio-dup", "--audio-codec=aac"]
             else:
                 args.append("--no-audio")
         elif self.var_game_mode.get():
             args.append("--keyboard=uhid")
             args.append("--gamepad=uhid")
+
+        if am == "auto:dex":
+            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "printf 'auto:dex' > /data/local/tmp/rapscrcpy_audio_uid"])
+            self.log("Filter audio otomatis aktif (auto:dex: DeX -> Laptop, HP -> HP)")
+        elif am == "laptop":
+            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "rm -f /data/local/tmp/rapscrcpy_audio_uid"])
 
         self.log(f"Membuka layar {model} [{dev_id}]...")
         try:
