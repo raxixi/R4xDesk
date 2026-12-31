@@ -1710,10 +1710,10 @@ class ScrcpyMinimalistApp(tk.Tk):
             args.append("--gamepad=uhid")
 
         if am == "auto:dex":
-            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "printf 'auto:dex' > /data/local/tmp/rapscrcpy_audio_uid"])
+            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "printf 'auto:dex' > /data/local/tmp/r4xdesk_audio_uid"])
             self.log("Filter audio otomatis aktif (auto:dex: DeX -> Laptop, HP -> HP)")
         elif am == "laptop":
-            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "rm -f /data/local/tmp/rapscrcpy_audio_uid"])
+            self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "rm -f /data/local/tmp/r4xdesk_audio_uid"])
 
         self.log(f"Membuka layar {model} [{dev_id}]...")
         try:
