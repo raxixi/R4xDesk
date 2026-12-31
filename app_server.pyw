@@ -130,8 +130,8 @@ class ScrcpyServerHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/status":
             self._send_json(get_connected_device())
-        elif self.path in ("/rapscrcpy_icon.png", "/rapscrcpy_banner.png", "/favicon.ico"):
-            fname = "rapscrcpy_icon.png" if ("icon" in self.path or "favicon" in self.path) else "rapscrcpy_banner.png"
+        elif self.path in ("/r4xdesk_icon.png", "/r4xdesk_banner.png", "/favicon.ico"):
+            fname = "r4xdesk_icon.png" if ("icon" in self.path or "favicon" in self.path) else "r4xdesk_banner.png"
             fpath = os.path.join(WEB_DIR, fname)
             if not os.path.exists(fpath):
                 fpath = os.path.join(BASE_DIR, fname)
@@ -188,7 +188,7 @@ class ScrcpyServerHandler(BaseHTTPRequestHandler):
             fullscreen = body.get("fullscreen", False)
 
             def build_args(dev_id, is_multi=False):
-                args = [SCRCPY_BIN, "-s", dev_id, f"--window-title=RapScrcpy ({dev_id})"]
+                args = [SCRCPY_BIN, "-s", dev_id, f"--window-title=R4xDesk ({dev_id})"]
                 res_str = str(resolution).lower()
                 if res_str in ("720", "celeron", "light"):
                     args += ["-m", "1600", "-b", "4M", "--video-buffer=30"]

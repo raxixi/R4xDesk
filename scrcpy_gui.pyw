@@ -64,7 +64,7 @@ THEMES = {
         "COMBO_FG": "#FFFFFF",
         "COMBO_SELECT": "#1E293B",
         "COMBO_ARROW": "#38BDF8",
-        "TITLE_RAP": "#F8FAFC",
+        "TITLE_R4X": "#F8FAFC",
         "TITLE_SCRCPY": "#7D8590",
         "STOP_BG": "#1E293B",
         "STOP_FG": "#F87171",
@@ -111,7 +111,7 @@ THEMES = {
         "COMBO_FG": "#09090B",
         "COMBO_SELECT": "#E2E8F0",
         "COMBO_ARROW": "#09090B",
-        "TITLE_RAP": "#09090B",
+        "TITLE_R4X": "#09090B",
         "TITLE_SCRCPY": "#71717A",
         "STOP_BG": "#FFFFFF",
         "STOP_FG": "#DC2626",
@@ -388,7 +388,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.bind("<F11>", self.toggle_fullscreen)
         self.bind("<Escape>", self.exit_fullscreen)
 
-        ico_path = os.path.join(BASE_DIR, "rapscrcpy_icon.ico")
+        ico_path = os.path.join(BASE_DIR, "r4xdesk_icon.ico")
         if os.path.exists(ico_path):
             try:
                 self.iconbitmap(ico_path)
@@ -561,7 +561,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         row1 = tk.Frame(header, bg=t["BG_APP"])
         row1.pack(fill="x")
 
-        logo_png = os.path.join(BASE_DIR, "rapscrcpy_icon.png")
+        logo_png = os.path.join(BASE_DIR, "r4xdesk_icon.png")
         if os.path.exists(logo_png):
             try:
                 img = Image.open(logo_png).resize((36, 36), Image.Resampling.LANCZOS)
@@ -577,8 +577,8 @@ class ScrcpyMinimalistApp(tk.Tk):
         title_row = tk.Frame(title_box, bg=t["BG_APP"])
         title_row.pack(anchor="w")
 
-        tk.Label(title_row, text="RAP", font=("Segoe UI", 16, "bold"), fg=t["TITLE_RAP"], bg=t["BG_APP"]).pack(side="left")
-        tk.Label(title_row, text="SCRCPY", font=("Segoe UI", 16, "bold"), fg=t["TITLE_SCRCPY"], bg=t["BG_APP"]).pack(side="left")
+        tk.Label(title_row, text="R4X", font=("Segoe UI", 16, "bold"), fg=t["TITLE_R4X"], bg=t["BG_APP"]).pack(side="left")
+        tk.Label(title_row, text="DESK", font=("Segoe UI", 16, "bold"), fg=t["TITLE_SCRCPY"], bg=t["BG_APP"]).pack(side="left")
 
 
 
@@ -1020,7 +1020,7 @@ class ScrcpyMinimalistApp(tk.Tk):
             return
         def _shot():
             t = int(time.time())
-            save_path = os.path.join(os.path.expanduser("~"), "Pictures", f"RapScrcpy_Screenshot_{t}.png")
+            save_path = os.path.join(os.path.expanduser("~"), "Pictures", f"R4xDesk_Screenshot_{t}.png")
             os.makedirs(os.path.dirname(save_path), exist_ok=True)
             self._run_cmd([ADB_BIN, "-s", dev_id, "shell", "screencap", "-p", "/sdcard/scrcpy_temp.png"])
             self._run_cmd([ADB_BIN, "-s", dev_id, "pull", "/sdcard/scrcpy_temp.png", save_path])
@@ -1644,7 +1644,7 @@ class ScrcpyMinimalistApp(tk.Tk):
                 self._launch_single_device(target_id, target_model, is_multi=False)
 
     def _launch_single_device(self, dev_id, model, is_multi=False):
-        args = [SCRCPY_BIN, "-s", dev_id, f"--window-title=RapScrcpy - {model} ({dev_id})"]
+        args = [SCRCPY_BIN, "-s", dev_id, f"--window-title=R4xDesk - {model} ({dev_id})"]
 
         # ZERO-BUFFER ULTRA LOW LATENCY PRESETS:
         preset = self.preset_var.get()
@@ -1687,7 +1687,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         if self.var_dex_mode.get():
             is_wifi = ":" in str(dev_id)
             args = [
-                SCRCPY_BIN, "-s", dev_id, f"--window-title=RapScrcpy DeX - {model} ({dev_id})",
+                SCRCPY_BIN, "-s", dev_id, f"--window-title=R4xDesk DeX - {model} ({dev_id})",
                 "--disable-screensaver", "--stay-awake", "--video-codec=h264",
                 f"--video-bit-rate={'12M' if is_wifi else '16M'}",
                 f"--audio-bit-rate={'128k' if is_wifi else '256k'}",
