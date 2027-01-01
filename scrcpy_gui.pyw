@@ -143,6 +143,7 @@ I18N = {
         "game_cb": "Keyboard Input Mapping (WASD / Arrows)",
         "off_cb": "Turn Screen Off",
         "dex_cb": "Desktop Mode (1080p)",
+        "dual_dex_cb": "Dual Monitor (2nd Display)",
         "full_cb": "Fullscreen",
         "ratio_fit": "Fit 16:9",
         "ratio_reset": "Reset Ratio",
@@ -214,6 +215,7 @@ I18N = {
         "game_cb": "Pemetaan Keyboard Game (WASD / Panah)",
         "off_cb": "Matikan Layar HP",
         "dex_cb": "Mode Desktop (1080p)",
+        "dual_dex_cb": "Dual Monitor (Layar ke-2)",
         "full_cb": "Layar Penuh",
         "ratio_fit": "Rasio 16:9",
         "ratio_reset": "Reset Rasio",
@@ -417,6 +419,7 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.var_fullscreen = tk.BooleanVar(value=False)
         self.var_auto_open = tk.BooleanVar(value=False)
         self.var_dex_mode = tk.BooleanVar(value=False)
+        self.var_dual_dex = tk.BooleanVar(value=False)
         self.var_max_fps = tk.StringVar(value="60")
         self.var_audio_mode = tk.StringVar(value="off")
         if not hasattr(self, "game_profile_var"):
@@ -947,6 +950,8 @@ class ScrcpyMinimalistApp(tk.Tk):
         cb_off.pack(side="left", padx=(0, 10))
         cb_dex = tk.Checkbutton(sw_row2, text=self.tr("dex_cb"), variable=self.var_dex_mode, font=("Segoe UI", 8, "bold"), fg=TXT_DARK, bg=BG_CARD, activebackground=BG_CARD, selectcolor=BG_CARD)
         cb_dex.pack(side="left", padx=(0, 10))
+        cb_dual = tk.Checkbutton(sw_row2, text=self.tr("dual_dex_cb"), variable=self.var_dual_dex, font=("Segoe UI", 8, "bold"), fg=TXT_DARK, bg=BG_CARD, activebackground=BG_CARD, selectcolor=BG_CARD)
+        cb_dual.pack(side="left", padx=(0, 10))
         tk.Label(sw_row2, text="FPS:", font=("Segoe UI", 8), fg=TXT_MUTED, bg=BG_CARD).pack(side="left", padx=(4, 2))
         self.fps_combo = ttk.Combobox(sw_row2, textvariable=self.var_max_fps, values=["30", "60", "90", "120", "144"], width=4, state="readonly", font=("Segoe UI", 8))
         self.fps_combo.pack(side="left", padx=(0, 10))
@@ -1718,6 +1723,18 @@ class ScrcpyMinimalistApp(tk.Tk):
         self.log(f"Membuka layar {model} [{dev_id}]...")
         try:
             subprocess.Popen(args, creationflags=subprocess.CREATE_NO_WINDOW)
+            if self.var_dual_dex.get():
+                is_wifi = ":" in str(dev_id)
+                args2 = [
+                    SCRCPY_BIN, "-s", dev_id, f"--window-title=R4xDesk DeX #2 - {model} ({dev_id})",
+                    "--disable-screensaver", "--stay-awake", "--video-codec=h264",
+                    f"--video-bit-rate={'10M' if is_wifi else '14M'}",
+                    f"--max-fps={self.var_max_fps.get() or '60'}",
+                    "--new-display=1920x1080/240", "--orientation=0", "-K", "-M", "-G",
+                    "--no-audio",
+                ]
+                subprocess.Popen(args2, creationflags=subprocess.CREATE_NO_WINDOW)
+                self.log(f"Dual Monitor (DeX #2) dibuka untuk {model} [{dev_id}] (tanpa duplikasi audio).")
             self.log(f"Layar {model} berhasil dibuka (Zero-Lag Mode)!")
             self.lbl_mirror_pill.config(text=self.tr("active_session"), fg="#34D399", bg="#064E3B")
         except Exception as e:
