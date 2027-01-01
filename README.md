@@ -1,58 +1,106 @@
 # R4xDesk
 
-Desktop GUI ringan untuk **Android Screen Mirroring & Mode DeX (`1920x1080`)** di Windows — dilengkapi **Wireless Debugging QR Auto-Pairing**, kontrol FPS (`30–144`), dan **engine audio routing kustom `auto:dex`** (suara aplikasi di DeX → Laptop, suara aplikasi di layar HP → tetap di HP).
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE.txt)
+[![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#system-requirements)
+[![Android: 10+ (13+ for auto:dex)](https://img.shields.io/badge/Android-10%2B%20(13%2B%20auto%3Adex)-3DDC84.svg)](#system-requirements)
 
-## Fitur Utama
-- **Mode DeX (`1920x1080/240`) & Mirror Layar HP** dalam satu jendela.
-- **Audio Routing Kustom (`off` / `laptop` / `both` / `auto:dex`):**
-  - **`auto:dex`** otomatis mendeteksi aplikasi yang aktif di virtual display DeX dan mengalihkan suaranya ke laptop **tanpa bocor ke speaker HP**, sementara aplikasi di layar normal HP (mis. TikTok) tetap berbunyi di HP saja.
-  - Tanpa file spam log dan dengan debounce `800ms` saat alt-tab.
-- **Sambungkan via Kode QR (Wireless Debugging):** memantau `_adb-tls-pairing._tcp` → otomatis `adb pair` → otomatis `adb connect`.
-- **Kontrol FPS (`30–144`):** sesuaikan dengan kemampuan jaringan USB maupun Wi-Fi 5 GHz.
-- **Ringan & Bilingual (`EN | ID`):** antarmuka Dark/Light theme bersih, hemat RAM, dan cek update otomatis dari GitHub Releases.
+A lightweight Windows desktop GUI for **Android screen mirroring and 1080p DeX mode**, featuring **QR Wireless Debugging auto-pairing**, tunable FPS (`30–144`), and **`auto:dex` per-display audio routing** (apps running inside the virtual DeX display play on your PC, while apps on the phone screen stay on the phone).
 
-## Kebutuhan Sistem
-- **Windows 10/11 (64-bit)**
-- **Python 3.10+** (`pip install pillow qrcode`)
-- **Android 10+** (untuk fitur `auto:dex` / audio playback capture: **Android 13+**)
-- **`adb` & `scrcpy-server`** kustom sudah disertakan di paket release.
+> **Bilingual summary:** *Desktop GUI ringan untuk Android Screen Mirroring & Mode DeX (`1920x1080`) di Windows — dilengkapi pairing QR otomatis, kontrol FPS `30–144`, dan routing audio `auto:dex`.*
 
-## Cara Install
-1. Clone repository atau unduh dari **Releases**:
-   ```powershell
-   git clone https://github.com/raxixi/R4xDesk.git
-   cd R4xDesk
-   ```
-2. Pasang dependensi Python:
-   ```powershell
-   pip install pillow qrcode
-   ```
-3. Jalankan aplikasi:
-   ```powershell
-   pythonw scrcpy_gui.pyw
-   ```
-   *(Atau gunakan shortcut `.bat` untuk langsung membuka `InfinixDeX (USB)` / `InfinixDeX (Wi-Fi)`.)*
+---
 
-## Setup Awal
-1. Di **HP Android**, buka **Pengaturan → Tentang Ponsel → Ketuk Nomor Build 7×** untuk mengaktifkan **Opsi Pengembang**.
-2. Aktifkan **Debugging USB** (atau **Debugging Nirkabel** untuk mode Wi-Fi).
-3. Pilih salah satu cara koneksi:
-   - **Kabel USB:** colok kabel data ke laptop → setujui **Allow USB debugging** di HP.
-   - **Kode QR (Wi-Fi):** buka **Debugging Nirkabel → Sambungkan perangkat dengan kode QR** di HP → klik **`Sambungkan via Kode QR`** di `R4xDesk` → pindai QR → laptop otomatis melakukan `adb pair` & `adb connect`.
-   - **PIN 6-Digit:** klik **`Pairing Nirkabel`** lalu masukkan IP, Port Pairing, dan PIN.
+## Key Features
 
-## Alur Pakai (Workflow)
-1. Buka **`R4xDesk`** (`pythonw scrcpy_gui.pyw`).
-2. Pastikan perangkat terdeteksi (indikator hijau).
-3. Pilih mode & kualitas:
-   - Centang **`Mode DeX (1080p)`** untuk desktop virtual terpisah.
-   - Atur **`FPS`** (`60` untuk Wi-Fi stabil, `120–144` untuk USB).
-   - Atur **`Audio:`** → pilih **`auto:dex`** agar suara DeX hanya keluar di laptop dan suara aplikasi HP tetap di HP.
-4. Klik **`Mulai`** — jendela `R4xDesk` langsung terbuka.
-5. Untuk **mengakhiri & mematikan virtual display DeX**, cukup tutup jendela mirroring (`X`).
+- **DeX Mode (`1920x1080/240`) & Phone Mirroring** in a single desktop window.
+- **Custom Audio Routing (`off` / `laptop` / `both` / `auto:dex`):**
+  - `auto:dex` automatically detects the active app inside the virtual DeX display and routes its audio to the PC **without leaking to the phone speaker**, while apps on the primary phone screen stay on the phone.
+  - Zero log-file spam, with an `800ms` debounce during rapid alt-tabbing.
+- **QR Code Wireless Debugging:** listens for `_adb-tls-pairing._tcp`, automatically executes `adb pair`, then runs `adb connect`.
+- **6-Digit PIN Pairing Fallback:** connect manually by IP, pairing port, and PIN when mDNS is unavailable.
+- **Tunable Frame Rate (`30–144 FPS`):** `60` recommended for stable 5 GHz Wi-Fi, `120–144` over USB.
+- **Lightweight Bilingual UI (`EN | ID`):** clean Dark/Light theme, minimal RAM usage, and GitHub Releases update checker.
 
-## Ekosistem R4x
-- Desktop Client: [R4xDesk (`R4xDesk`)](https://github.com/raxixi/R4xDesk)
-- Android TV / STB Receiver: [R4xCast](https://github.com/raxixi/R4xCast)
-- Virtual Controller: [R4xPad](https://github.com/raxixi/R4xPad)
-- Portofolio: [raxixi.loc.cc](https://raxixi.loc.cc)
+---
+
+## Architecture
+
+```text
++-------------------+      USB / Wi-Fi 5 GHz (TLS)      +------------------------+
+|   R4xDesk (Win)   | <-------------------------------> |   Android 10+ / 13+    |
+|  scrcpy_gui.pyw   |   _adb-tls-pairing._tcp (QR)      |  scrcpy-server (custom)|
+|  EN/ID GUI + mDNS |   video stream (30-144 FPS)       |  virtual display (DeX) |
+|  auto:dex control |   per-UID audio capture (13+)     |  primary screen audio  |
++-------------------+                                   +------------------------+
+```
+
+---
+
+## System Requirements
+
+- **OS:** Windows 10/11 (64-bit)
+- **Runtime:** Python `3.10+` (`pip install pillow qrcode`)
+- **Android:** Android `10+` (`Android 13+` required for `auto:dex` / audio playback capture)
+- **Binaries:** custom `adb` and `scrcpy-server` are bundled in release packages.
+
+---
+
+## Installation
+
+```powershell
+git clone https://github.com/raxixi/R4xDesk.git
+cd R4xDesk
+pip install pillow qrcode
+pythonw scrcpy_gui.pyw
+```
+
+*(You can also launch directly via the included `.bat` / `scrcpy-noconsole.vbs` helpers.)*
+
+---
+
+## Quick Start
+
+1. On your **Android device**, go to **Settings → About Phone → tap Build Number 7×** to enable **Developer Options**.
+2. Enable **USB Debugging** (or **Wireless Debugging** for Wi-Fi mode).
+3. Connect using one of three methods:
+   - **USB Cable:** plug in and approve **Allow USB debugging**.
+   - **QR Code (Wi-Fi):** open **Wireless Debugging → Pair device with QR code** on your phone, click **Connect via QR** in `R4xDesk`, and scan.
+   - **6-Digit PIN:** click **Wireless Pairing** and enter the IP, pairing port, and PIN.
+4. In `R4xDesk`:
+   - Wait for the green connected indicator.
+   - Check **DeX Mode (1080p)** for a separate virtual desktop.
+   - Set **FPS** (`60` for Wi-Fi, `120–144` for USB).
+   - Set **Audio** to **`auto:dex`**.
+   - Click **Start**.
+5. Close the mirroring window (`X`) to cleanly stop mirroring and tear down the virtual display.
+
+---
+
+## Security & Privacy
+
+- Local-first design: **no cloud relay, no telemetry, no user accounts required**.
+- Wireless pairing runs strictly over your local LAN using standard Android ADB TLS pairing.
+- Open source under **Apache-2.0**.
+
+---
+
+## Roadmap
+
+- Expanded automated checks for ADB pairing and audio-routing state transitions.
+- Documented troubleshooting guide for OEM-specific virtual display quirks.
+- Tighter integration with `R4xCast` (Android TV / STB receiver) and `R4xPad` (virtual controller).
+
+---
+
+## R4X Ecosystem
+
+- **Desktop Client:** [R4xDesk](https://github.com/raxixi/R4xDesk) (`Apache-2.0`)
+- **Android TV / STB Receiver:** [R4xCast](https://github.com/raxixi/R4xCast) (`Apache-2.0`)
+- **Virtual Controller:** [R4xPad](https://github.com/raxixi/R4xPad) (`Apache-2.0`)
+- **Portfolio & Pitch:** [raxixi.loc.cc/pitch/](https://raxixi.loc.cc/pitch/)
+
+---
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE.txt). Copyright © 2026–2027 R4X (`raxixi`).
