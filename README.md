@@ -12,7 +12,8 @@ A lightweight Windows desktop GUI for **Android screen mirroring and 1080p DeX m
 
 ## Key Features
 
-- **DeX Mode (`1920x1080/240`) & Phone Mirroring** in a single desktop window.
+- **DeX Mode (`1920x1080/240`), Dual Monitor (2nd Virtual Display) & Phone Mirroring:**
+  - Run a virtual DeX desktop alongside your phone screen, or check **Dual Monitor (2nd Display)** to launch a second independent `1920x1080/240` window (`R4xDesk DeX #2`, `--no-audio` to prevent duplicate audio, `10M` Wi-Fi / `14M` USB bitrate).
 - **Custom Audio Routing (`off` / `laptop` / `both` / `auto:dex`):**
   - `auto:dex` automatically detects the active app inside the virtual DeX display and routes its audio to the PC **without leaking to the phone speaker**, while apps on the primary phone screen stay on the phone.
   - Zero log-file spam, with an `800ms` debounce during rapid alt-tabbing.
@@ -68,7 +69,7 @@ pythonw scrcpy_gui.pyw
    - **6-Digit PIN:** click **Wireless Pairing** and enter the IP, pairing port, and PIN.
 4. In `R4xDesk`:
    - Wait for the green connected indicator.
-   - Check **DeX Mode (1080p)** for a separate virtual desktop.
+   - Check **DeX Mode (1080p)** for a separate virtual desktop *(and optionally **Dual Monitor (2nd Display)** to open a second 1080p virtual screen)*.
    - Set **FPS** (`60` for Wi-Fi, `120–144` for USB).
    - Set **Audio** to **`auto:dex`**.
    - Click **Start**.
